@@ -1,4 +1,4 @@
-name: SCOPE MATLAB binary64 baseline
+name: SCOPE leaf optical reference
 
 on:
   workflow_dispatch:
@@ -7,84 +7,28 @@ permissions:
   contents: read
 
 jobs:
-  scope:
-    name: ${{ matrix.case }}
+  matlab:
     runs-on: windows-2022
-    timeout-minutes: 35
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - case: master-default
-            ref: 5ce7b76b2144fdf55fdf8e4cbe35218733c45bb9
-          - case: master-batch
-            ref: 5ce7b76b2144fdf55fdf8e4cbe35218733c45bb9
-    env:
-      SCOPE_CASE: ${{ matrix.case }}
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7.0.1
         with:
+          persist-credentials: false
+      - uses: actions/checkout@v7.0.1
+        with:
           repository: Christiaanvandertol/SCOPE
-          ref: ${{ matrix.ref }}
+          ref: 5ce7b76b2144fdf55fdf8e4cbe35218733c45bb9
           path: model
           persist-credentials: false
-      - name: Record case inputs
-        shell: pwsh
-        run: |
-          $path = (Resolve-Path 'model/input/setoptions.csv').Path
-          $options = [IO.File]::ReadAllText($path)
-          foreach ($name in 'saveCSV', 'verify') {
-              $option = [regex]"(?m)^1,$name(?=\r?$)"
-              if ($option.Matches($options).Count -ne 1) { throw "Unexpected upstream $name option" }
-              $options = $option.Replace($options, "0,$name")
-          }
-          if ($env:SCOPE_CASE -eq 'master-batch') {
-              $mode = [regex]'(?m)^1,simulation(?=\r?$)'
-              if ($mode.Matches($options).Count -ne 1) { throw 'Unexpected upstream simulation option' }
-              $options = $mode.Replace($options, '0,simulation')
-          }
-          [IO.File]::WriteAllText($path, $options)
-          "case=$env:SCOPE_CASE" | Set-Content run-context.txt
-          git -C model rev-parse HEAD | Add-Content run-context.txt
-          git -C model diff -- input/setoptions.csv | Add-Content run-context.txt
-          $model = (Resolve-Path model).Path
-          $inputFiles = @(Get-Item model/set_parameter_filenames.csv) + @(Get-ChildItem model/input -File -Recurse)
-          $inputFiles | Sort-Object FullName | ForEach-Object {
-              $relative = [IO.Path]::GetRelativePath($model, $_.FullName).Replace('\', '/')
-              "{0}  {1}" -f (Get-FileHash -LiteralPath $_.FullName).Hash.ToLowerInvariant(), $relative
-          } | Set-Content input.sha256
       - uses: matlab-actions/setup-matlab@v3.2.0
         with:
           release: R2025b
-      - name: Run official SCOPE.m
-        uses: matlab-actions/run-command@v3.4.0
+      - uses: matlab-actions/run-command@v3.4.0
         with:
-          command: >-
-            diary(fullfile(pwd,'matlab.log'));
-            disp(version); disp(computer); ver;
-            set(groot,'DefaultFigureVisible','off');
-            cd('model'); SCOPE;
-            assert(options.saveCSV == 0 && options.verify == 0);
-            [platform,~,endian] = computer;
-            binaryDir = fullfile(Output_dir,'binary64'); mkdir(binaryDir);
-            copyfile(fullfile(Output_dir,'*.bin'),binaryDir);
-            manifest = struct('steps',telmax,'datatype','binary64','endian',endian,'platform',platform,
-            'matlab_version',version,'options',options,'widths',n_col,'files',fnames,
-            'variable_parameters',{{V(vmax>1).Name}});
-            fid = fopen(fullfile(Output_dir,'binary64.json'),'w');
-            fprintf(fid,'%s\n',jsonencode(manifest,PrettyPrint=true)); fclose(fid);
-            bin_to_csv(fnames,V,vmax,n_col,telmax,options);
-            fprintf('SCOPE_COMPLETE %d steps\n',telmax);
-            diary off
-      - name: Preserve original output and run evidence
+          command: addpath(fullfile(pwd,'scripts')); leaf_reference
+      - uses: actions/upload-artifact@v7.0.2
         if: always()
-        uses: actions/upload-artifact@v7.0.2
         with:
-          name: scope-${{ matrix.case }}
-          path: |
-            run-context.txt
-            input.sha256
-            matlab.log
-            model/output/verification_run_*/**
+          name: leaf-optics-reference
+          path: reference/
           if-no-files-found: error
-          retention-days: 30
