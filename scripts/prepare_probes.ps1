@@ -62,8 +62,9 @@ foreach ($name in $base) {
         $driver = Join-Path $folder 'SCOPE.m'
         $text = [IO.File]::ReadAllText($driver)
         $anchor = '        leafopt = fluspect_mSCOPE(mly,spectral,leafbio,optipar, nl);'
-        if (-not $text.Contains($anchor)) { throw "S4 trace anchor missing in $label" }
+        $line = [regex]('(?m)^'+[regex]::Escape($anchor)+'(?=\r?$)')
+        if ($line.Matches($text).Count -ne 1) { throw "Expected exactly one active S4 trace anchor in $label" }
         $trace = '        s4_trace(k,:) = [k,nl,mly.pCdm,mly.pCw,mly_ts.pCdm(k,:),mly_ts.pCw(k,:)];'
-        [IO.File]::WriteAllText($driver,$text.Replace($anchor,$trace+[char]10+$anchor))
+        [IO.File]::WriteAllText($driver,$line.Replace($text,$trace+[char]10+$anchor))
     }
 }
