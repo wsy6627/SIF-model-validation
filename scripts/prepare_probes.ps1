@@ -1,0 +1,44 @@
+$ErrorActionPreference = 'Stop'
+
+$cases = [ordered]@{
+    'control' = @{ simulation = 0 }
+    'S1-S2-fluorescence-1' = @{ simulation = 0; Fluorescence_model = 1 }
+    'S1-fluorescence-2' = @{ simulation = 0; Fluorescence_model = 2 }
+    'S3-no-full-spectra' = @{ simulation = 0; save_spectral = 0 }
+    'S4-layered-time-series' = @{ simulation = 1; mSCOPE = 1 }
+    'S5-vertical-profiles' = @{ simulation = 0; calc_vert_profiles = 1 }
+}
+git -C model rev-parse HEAD | Set-Content run-context.txt
+foreach ($case in $cases.GetEnumerator()) {
+    $folder = Join-Path 'cases' $case.Key
+    New-Item -ItemType Directory -Path $folder | Out-Null
+    foreach ($item in 'SCOPE.m','soltir_tp7.m','set_parameter_filenames.csv','src','input') {
+        Copy-Item -LiteralPath "model/$item" -Destination $folder -Recurse
+    }
+    $values = $case.Value
+    $values['verify'] = 0
+    $options = Join-Path $folder 'input/setoptions.csv'
+    $lines = [IO.File]::ReadAllLines($options)
+    foreach ($option in $values.GetEnumerator()) {
+        $found = @($lines | Where-Object { ($_ -split ',', 2)[1] -ceq $option.Key })
+        if ($found.Count -ne 1) { throw "Unexpected option row: $($option.Key)" }
+        $index = [Array]::IndexOf($lines, $found[0])
+        $lines[$index] = "$($option.Value),$($option.Key)"
+    }
+    [IO.File]::WriteAllLines($options, $lines)
+    if ($values.simulation -eq 0) {
+        'setoptions.csv, filenames.csv, input_data_default.csv' |
+            Set-Content -LiteralPath "$folder/set_parameter_filenames.csv"
+    } else {
+        $filenames = Join-Path $folder 'input/filenames.csv'
+        $names = [IO.File]::ReadAllLines($filenames)
+        $index = [Array]::IndexOf($names, 'mSCOPE_csv,')
+        if ($index -lt 0) { throw 'Unexpected filename configuration' }
+        $names[$index] = 'mSCOPE_csv,input_mSCOPE_timeseries.csv'
+        [IO.File]::WriteAllLines($filenames, $names)
+        Copy-Item -LiteralPath "$folder/input/dataset mSCOPE_ts/input_mSCOPE_timeseries.csv" -Destination "$folder/input/dataset for_verification"
+    }
+    if ((Get-FileHash -LiteralPath "$folder/SCOPE.m").Hash -ne (Get-FileHash -LiteralPath 'model/SCOPE.m').Hash) {
+        throw "Upstream source differs in $($case.Key)"
+    }
+}

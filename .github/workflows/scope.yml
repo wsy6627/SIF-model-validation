@@ -1,4 +1,4 @@
-name: SCOPE MATLAB baseline
+name: SCOPE upstream behavior probes
 
 on:
   workflow_dispatch:
@@ -7,66 +7,40 @@ permissions:
   contents: read
 
 jobs:
-  scope:
-    name: ${{ matrix.case }}
+  matlab:
     runs-on: windows-2022
-    timeout-minutes: 35
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - case: master-default
-            ref: 5ce7b76b2144fdf55fdf8e4cbe35218733c45bb9
-          - case: master-batch
-            ref: 5ce7b76b2144fdf55fdf8e4cbe35218733c45bb9
-          - case: release-2.1
-            ref: 2c2b89b5884dd99a872c3e1430cf59761c8541cb
-            products: Statistics_and_Machine_Learning_Toolbox
-    env:
-      SCOPE_CASE: ${{ matrix.case }}
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7.0.1
         with:
+          persist-credentials: false
+      - uses: actions/checkout@v7.0.1
+        with:
           repository: Christiaanvandertol/SCOPE
-          ref: ${{ matrix.ref }}
+          ref: 5ce7b76b2144fdf55fdf8e4cbe35218733c45bb9
           path: model
           persist-credentials: false
-      - name: Record case inputs
+      - name: Prepare isolated cases
         shell: pwsh
-        run: |
-          $path = (Resolve-Path 'model/input/setoptions.csv').Path
-          if ($env:SCOPE_CASE -eq 'master-batch') {
-              $options = [IO.File]::ReadAllText($path)
-              $mode = [regex]'(?m)^1,simulation(?=\r?$)'
-              if ($mode.Matches($options).Count -ne 1) { throw 'Unexpected upstream simulation option' }
-              [IO.File]::WriteAllText($path, $mode.Replace($options, '0,simulation'))
-          }
-          "case=$env:SCOPE_CASE" | Set-Content run-context.txt
-          git -C model rev-parse HEAD | Add-Content run-context.txt
-          git -C model diff -- input/setoptions.csv | Add-Content run-context.txt
-          Get-FileHash $path | Format-List | Out-String | Add-Content run-context.txt
+        run: ./scripts/prepare_probes.ps1
       - uses: matlab-actions/setup-matlab@v3.2.0
         with:
           release: R2025b
-          products: ${{ matrix.products }}
-      - name: Run official SCOPE.m
+      - name: Probe official source
         uses: matlab-actions/run-command@v3.4.0
         with:
-          command: >-
-            diary(fullfile(pwd,'matlab.log'));
-            disp(version); disp(computer); ver;
-            set(groot,'DefaultFigureVisible','off');
-            cd('model'); SCOPE;
-            fprintf('SCOPE_COMPLETE %d steps\n',telmax);
-            diary off
-      - name: Preserve original output and run evidence
+          command: addpath(fullfile(pwd,'scripts')); run_scope_probes
+      - uses: actions/upload-artifact@v7.0.2
         if: always()
-        uses: actions/upload-artifact@v7.0.2
         with:
-          name: scope-${{ matrix.case }}
+          name: scope-upstream-probes
           path: |
             run-context.txt
-            matlab.log
-            model/output/verification_run_*/**
+            cases/*/matlab.log
+            cases/*/result.json
+            cases/*/snapshot.mat
+            cases/*/input/setoptions.csv
+            cases/*/input/filenames.csv
+            cases/*/set_parameter_filenames.csv
+            cases/*/output/verification_run_*/**
           if-no-files-found: error
-          retention-days: 30
