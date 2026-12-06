@@ -1,4 +1,4 @@
-name: SCOPE upstream behavior probes
+name: SCOPE S2 gross assimilation patch baseline
 
 on:
   workflow_dispatch:
@@ -33,14 +33,16 @@ jobs:
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
-          name: scope-upstream-probes
+          name: scope-S2-patch-baseline
           path: |
             run-context.txt
+            scripts/S2.patch
             cases/*/matlab.log
             cases/*/result.json
             cases/*/snapshot.mat
             cases/*/input/setoptions.csv
             cases/*/input/filenames.csv
+            cases/*/input/input_data_default.csv
             cases/*/set_parameter_filenames.csv
             cases/*/output/verification_run_*/**
           if-no-files-found: error

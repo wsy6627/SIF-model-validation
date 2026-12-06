@@ -1,0 +1,13 @@
+diff --git a/src/fluxes/biochemical_MD12.m b/src/fluxes/biochemical_MD12.m
+--- a/src/fluxes/biochemical_MD12.m
++++ b/src/fluxes/biochemical_MD12.m
+@@ -305,5 +305,9 @@
+ %%
+ biochem_out.A = A;
++if strcmp(Type, 'C4')
++    Ag = A + Rd;
++end
++biochem_out.Ag = Ag;
+ biochem_out.Ci = Ci;
+ biochem_out.ps = ps;
+ biochem_out.eta = eta;
