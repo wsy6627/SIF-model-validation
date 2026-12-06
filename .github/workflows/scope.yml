@@ -1,4 +1,4 @@
-name: SCOPE detailed-leaf sensitivity with scalar reductions
+name: SCOPE standard canopy temperature profiles
 on: workflow_dispatch
 permissions:
   contents: read
@@ -7,7 +7,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        case: [leaf-slice, leaf-element]
+        case: [batch, timeseries]
     runs-on: windows-2022
     timeout-minutes: 40
     steps:
@@ -25,30 +25,16 @@ jobs:
         env:
           CASE_NAME: ${{ matrix.case }}
         run: |
-          python scripts/prepare_stress_case.py model cases/run $env:CASE_NAME
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          foreach ($name in 'SCOPE.m','soltir_tp7.m','src') {
-              Copy-Item -Recurse -LiteralPath "model/$name" -Destination cases/run
-          }
-          git apply --unidiff-zero --ignore-space-change --directory=cases/run scripts/ebal-diagnostics.patch
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          if ($env:CASE_NAME -like 'leaf-*') {
-              python scripts/trace_leaves.py $env:CASE_NAME
-          }
+          python scripts/trace_temperature.py $env:CASE_NAME
       - uses: matlab-actions/setup-matlab@v3.2.0
         with:
           release: R2025b
           products: Statistics_and_Machine_Learning_Toolbox
       - uses: matlab-actions/run-command@v3.4.0
         with:
-          command: cd('cases/run'); diary('matlab.log'); disp(version); SCOPE; mkdir(fullfile(Output_dir,'binary64')); copyfile(fullfile(Output_dir,'*.bin'),fullfile(Output_dir,'binary64')); bin_to_csv(fnames,V,vmax,n_col,telmax,options); diary off
+          command: cd('model'); disp(version); SCOPE
       - uses: actions/upload-artifact@v7.0.2
-        if: always()
         with:
           name: ${{ matrix.case }}
-          path: |
-            cases/run/matlab.log
-            cases/run/input/input_data_latin_hypercube.csv
-            cases/run/input/setoptions.csv
-            cases/run/output/verification_run_*/**
+          path: model/leaf-temperatures.csv
           if-no-files-found: error
