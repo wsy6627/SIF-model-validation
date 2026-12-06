@@ -1,9 +1,13 @@
 diff --git a/src/RTMs/fluspect_B_CX.m b/src/RTMs/fluspect_B_CX.m
 --- a/src/RTMs/fluspect_B_CX.m
 +++ b/src/RTMs/fluspect_B_CX.m
-@@ -264 +264,4 @@
--end
+@@ -262,6 +262,9 @@
+     
+     leafopt.Mb  = gn;
+     leafopt.Mf  = fn;
 +else
 +    leafopt.Mb = zeros(numel(640:4:850), numel(400:int:750));
 +    leafopt.Mf = leafopt.Mb;
-+end
+     
+ end    
+ 
