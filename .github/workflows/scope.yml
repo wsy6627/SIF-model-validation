@@ -21,6 +21,7 @@ jobs:
             ref: 5ce7b76b2144fdf55fdf8e4cbe35218733c45bb9
           - case: release-2.1
             ref: 2c2b89b5884dd99a872c3e1430cf59761c8541cb
+            products: Statistics_and_Machine_Learning_Toolbox
     env:
       SCOPE_CASE: ${{ matrix.case }}
     steps:
@@ -47,6 +48,7 @@ jobs:
       - uses: matlab-actions/setup-matlab@v3.2.0
         with:
           release: R2025b
+          products: ${{ matrix.products }}
       - name: Run official SCOPE.m
         uses: matlab-actions/run-command@v3.4.0
         with:
