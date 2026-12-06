@@ -52,7 +52,7 @@ foreach ($name in $base) {
         if ($mode -eq 'faithful') { $copies[$name]=$rows -join "\n" }
         elseif (($rows -join "\n") -cne $copies[$name]) { throw "$name pair uses different inputs" }
         foreach ($patch in @('S6.patch','ebal-diagnostics.patch')) {
-            git apply --ignore-space-change --directory="cases/$label" -- "scripts/$patch"
+            git apply --unidiff-zero --ignore-space-change --directory="cases/$label" -- "scripts/$patch"
             if ($LASTEXITCODE) { throw "$patch failed in $label" }
         }
         if ($mode -eq 'corrected') {
