@@ -40,6 +40,7 @@ fid = fopen(opts,'w'); fprintf(fid,'%s',regexprep(options,'(?m)^1,verify','0,ver
 SCOPE;
 assert(telmax == 2);
 movefile(Output_dir,fullfile('..','reference','positive_fqe'));
+file = fullfile('input','input_data_latin_hypercube.csv');
 source = fileread(file);
 zero = regexprep(source,'(?m)^fqe,0\.01(?=,)','fqe,0');
 assert(~strcmp(source,zero));
