@@ -1,4 +1,4 @@
-name: SCOPE leaf optical reference
+name: SCOPE thermal module reference
 
 on:
   workflow_dispatch:
@@ -25,10 +25,10 @@ jobs:
           release: R2025b
       - uses: matlab-actions/run-command@v3.4.0
         with:
-          command: addpath(fullfile(pwd,'scripts')); leaf_reference
+          command: addpath(fullfile(pwd,'scripts')); thermal_reference
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
-          name: leaf-optics-reference
+          name: thermal-reference
           path: reference/
           if-no-files-found: error
