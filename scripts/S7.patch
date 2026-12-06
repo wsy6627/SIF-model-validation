@@ -1,7 +1,7 @@
 diff --git a/src/IO/input_mSCOPE.m b/src/IO/input_mSCOPE.m
 --- a/src/IO/input_mSCOPE.m
 +++ b/src/IO/input_mSCOPE.m
-@@ -3,11 +3,17 @@
+@@ -3,11 +3,14 @@
  function mly=input_mSCOPE(parameter_file)
 -    mlayer        = xlsread(parameter_file);
 -    mly.nly         = mlayer(1,1);
