@@ -3,6 +3,7 @@ $ErrorActionPreference = 'Stop'
 $cases = [ordered]@{
     'S4-layered-time-series' = @{ simulation = 1; saveCSV = 0; mSCOPE = 1 }
     'S4-short-layered-time-series' = @{ simulation = 1; saveCSV = 0; mSCOPE = 1 }
+    'S6-original-layered' = @{ simulation = 1; saveCSV = 0; mSCOPE = 1 }
 }
 git -C model rev-parse HEAD | Set-Content run-context.txt
 Get-FileHash -LiteralPath scripts/S6.patch | Format-List | Out-String | Add-Content run-context.txt
@@ -45,6 +46,8 @@ foreach ($case in $cases.GetEnumerator()) {
     if ((Get-FileHash -LiteralPath "$folder/SCOPE.m").Hash -ne (Get-FileHash -LiteralPath 'model/SCOPE.m').Hash) {
         throw "Upstream source differs in $($case.Key)"
     }
-    git apply --ignore-space-change --directory="cases/$($case.Key)" -- scripts/S6.patch
-    if ($LASTEXITCODE) { throw "S6 patch did not apply to $($case.Key)" }
+    if ($case.Key -ne 'S6-original-layered') {
+        git apply --ignore-space-change --directory="cases/$($case.Key)" -- scripts/S6.patch
+        if ($LASTEXITCODE) { throw "S6 patch did not apply to $($case.Key)" }
+    }
 }
