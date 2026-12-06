@@ -26,6 +26,10 @@ jobs:
       - uses: matlab-actions/run-command@v3.4.0
         with:
           command: addpath(fullfile(pwd,'scripts')); canopy_reference
+      - uses: matlab-actions/run-command@v3.4.0
+        if: always()
+        with:
+          command: addpath(fullfile(pwd,'scripts')); biochemical_reference
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
