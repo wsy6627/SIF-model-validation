@@ -1,4 +1,4 @@
-name: SCOPE leaf optical reference
+name: SCOPE zero fluorescence and optical inputs
 
 on:
   workflow_dispatch:
@@ -23,9 +23,10 @@ jobs:
       - uses: matlab-actions/setup-matlab@v3.2.0
         with:
           release: R2025b
+          products: Statistics_and_Machine_Learning_Toolbox
       - uses: matlab-actions/run-command@v3.4.0
         with:
-          command: addpath(fullfile(pwd,'scripts')); leaf_reference
+          command: addpath(fullfile(pwd,'scripts')); optical_baselines
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
