@@ -1,4 +1,4 @@
-name: SCOPE MATLAB binary64 baseline
+name: SCOPE MATLAB binary64 energy diagnostics
 
 on:
   workflow_dispatch:
@@ -22,6 +22,9 @@ jobs:
     env:
       SCOPE_CASE: ${{ matrix.case }}
     steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/checkout@v7.0.1
         with:
           repository: Christiaanvandertol/SCOPE
@@ -53,6 +56,8 @@ jobs:
               $relative = [IO.Path]::GetRelativePath($model, $_.FullName).Replace('\', '/')
               "{0}  {1}" -f (Get-FileHash -LiteralPath $_.FullName).Hash.ToLowerInvariant(), $relative
           } | Set-Content input.sha256
+          git apply --unidiff-zero --ignore-space-change --directory=model -- scripts/ebal-diagnostics.patch
+          if ($LASTEXITCODE) { throw 'Energy diagnostic instrumentation failed to apply' }
       - uses: matlab-actions/setup-matlab@v3.2.0
         with:
           release: R2025b
@@ -84,6 +89,7 @@ jobs:
           path: |
             run-context.txt
             input.sha256
+            scripts/ebal-diagnostics.patch
             matlab.log
             model/output/verification_run_*/**
           if-no-files-found: error
