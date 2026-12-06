@@ -1,15 +1,15 @@
-name: SCOPE S4 dry matter mapping comparison
-
-on:
-  workflow_dispatch:
-
+name: SCOPE parameter stress and detailed-leaf sensitivity
+on: workflow_dispatch
 permissions:
   contents: read
-
 jobs:
-  matlab:
+  reference:
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [lhs-spectrum, lhs-bsm, leaf-slice, leaf-element]
     runs-on: windows-2022
-    timeout-minutes: 25
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -20,33 +20,35 @@ jobs:
           ref: 5ce7b76b2144fdf55fdf8e4cbe35218733c45bb9
           path: model
           persist-credentials: false
-      - name: Prepare isolated cases
+      - name: Derive case from official inputs
         shell: pwsh
-        run: ./scripts/prepare_probes.ps1
+        env:
+          CASE_NAME: ${{ matrix.case }}
+        run: |
+          python scripts/prepare_stress_case.py model cases/run $env:CASE_NAME
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          foreach ($name in 'SCOPE.m','soltir_tp7.m','src') {
+              Copy-Item -Recurse -LiteralPath "model/$name" -Destination cases/run
+          }
+          git apply --unidiff-zero --ignore-space-change --directory=cases/run scripts/ebal-diagnostics.patch
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          if ($env:CASE_NAME -like 'leaf-*') {
+              python scripts/trace_leaves.py $env:CASE_NAME
+          }
       - uses: matlab-actions/setup-matlab@v3.2.0
         with:
           release: R2025b
-      - name: Probe official source
-        uses: matlab-actions/run-command@v3.4.0
+          products: Statistics_and_Machine_Learning_Toolbox
+      - uses: matlab-actions/run-command@v3.4.0
         with:
-          command: addpath(fullfile(pwd,'scripts')); run_scope_probes
+          command: cd('cases/run'); diary('matlab.log'); disp(version); SCOPE; mkdir(fullfile(Output_dir,'binary64')); copyfile(fullfile(Output_dir,'*.bin'),fullfile(Output_dir,'binary64')); bin_to_csv(fnames,V,vmax,n_col,telmax,options); diary off
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
-          name: scope-S4-comparison
+          name: ${{ matrix.case }}
           path: |
-            run-context.txt
-            scripts/*.patch
-            cases/*/s4-*
-            cases/*/ebal_diagnostics.csv
-            cases/*/input.sha256
-            cases/*/matlab.log
-            cases/*/result.json
-            cases/*/snapshot.mat
-            cases/*/input/setoptions.csv
-            cases/*/input/filenames.csv
-            cases/*/input/input_data_latin_hypercube.csv
-            cases/*/input/dataset for_verification/input_mSCOPE_timeseries.csv
-            cases/*/set_parameter_filenames.csv
-            cases/*/output/verification_run_*/**
+            cases/run/matlab.log
+            cases/run/input/input_data_latin_hypercube.csv
+            cases/run/input/setoptions.csv
+            cases/run/output/verification_run_*/**
           if-no-files-found: error
