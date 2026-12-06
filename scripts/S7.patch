@@ -1,0 +1,27 @@
+diff --git a/src/IO/input_mSCOPE.m b/src/IO/input_mSCOPE.m
+--- a/src/IO/input_mSCOPE.m
++++ b/src/IO/input_mSCOPE.m
+@@ -3,11 +3,17 @@
+ function mly=input_mSCOPE(parameter_file)
+-    mlayer        = xlsread(parameter_file);
+-    mly.nly         = mlayer(1,1);
+-    mly.pLAI        = mlayer(2,:);
+-    mly.pCab        = mlayer(3,:);
+-    mly.pCca        = mlayer(4,:);
+-    mly.pCdm        = mlayer(5,:);
+-    mly.pCw         = mlayer(6,:);
+-    mly.pCs         = mlayer(7,:);
+-    mly.pN          = mlayer(8,:);
++    cells = readcell(parameter_file, 'Delimiter', ',', 'NumHeaderLines', 0);
++    names = {'pLAI'; 'pCab'; 'pCca'; 'pCdm'; 'pCw'; 'pCs'; 'pN'};
++    assert(strcmp(cells{2,1}, 'nly') && isequal(cells(3:9,1), names), ...
++        'Unexpected mSCOPE CSV parameter rows');
++    mly.nly = cells{2,3};
++    assert(isnumeric(mly.nly) && isscalar(mly.nly) && ...
++        mly.nly >= 1 && mly.nly == fix(mly.nly) && mly.nly <= size(cells,2)-2, ...
++        'Invalid mSCOPE CSV layer count');
++    layers = cell2mat(cells(3:9,3:2+mly.nly));
++    for i = 1:numel(names)
++        mly.(names{i}) = layers(i,:);
++    end
+     totLAI          = sum(mly.pLAI);

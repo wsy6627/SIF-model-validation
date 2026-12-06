@@ -1,4 +1,4 @@
-name: SCOPE MATLAB option coverage
+name: SCOPE MATLAB option supplement
 
 on:
   workflow_dispatch:
@@ -26,6 +26,7 @@ jobs:
       - uses: matlab-actions/setup-matlab@v3.2.0
         with:
           release: R2025b
+          products: Statistics_and_Machine_Learning_Toolbox
       - name: Probe official source
         uses: matlab-actions/run-command@v3.4.0
         with:
@@ -33,9 +34,11 @@ jobs:
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
-          name: scope-option-coverage
+          name: scope-option-supplement
           path: |
             run-context.txt
+            scripts/S7.patch
+            cases/*/input/mSCOPE.csv
             cases/*/matlab.log
             cases/*/input.sha256
             cases/*/result.json
