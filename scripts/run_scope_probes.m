@@ -32,4 +32,8 @@ SCOPE;
 fprintf('SCOPE_COMPLETE %d steps\n', telmax);
 available = intersect({'options','profiles','mly','mly_ts','telmax'}, who);
 save('snapshot.mat', available{:}, '-v7');
+binaryDir = fullfile(Output_dir,'binary64');
+mkdir(binaryDir);
+copyfile(fullfile(Output_dir,'*.bin'),binaryDir);
+bin_to_csv(fnames,V,vmax,n_col,telmax,options);
 end
