@@ -1,53 +1,69 @@
 $ErrorActionPreference = 'Stop'
-
-$cases = [ordered]@{
-    'S4-layered-time-series' = @{ simulation = 1; saveCSV = 0; mSCOPE = 1 }
-    'S4-short-layered-time-series' = @{ simulation = 1; saveCSV = 0; mSCOPE = 1 }
-    'S6-original-layered' = @{ simulation = 1; saveCSV = 0; mSCOPE = 1 }
-}
+$base = 'base','perturbed','equal','long'
+$copies = @{}
 git -C model rev-parse HEAD | Set-Content run-context.txt
-Get-FileHash -LiteralPath scripts/S6.patch | Format-List | Out-String | Add-Content run-context.txt
-foreach ($case in $cases.GetEnumerator()) {
-    $folder = Join-Path 'cases' $case.Key
-    New-Item -ItemType Directory -Path $folder | Out-Null
-    foreach ($item in 'SCOPE.m','soltir_tp7.m','set_parameter_filenames.csv','src','input') {
-        Copy-Item -LiteralPath "model/$item" -Destination $folder -Recurse
-    }
-    $values = $case.Value
-    $values['verify'] = 0
-    $options = Join-Path $folder 'input/setoptions.csv'
-    $lines = [IO.File]::ReadAllLines($options)
-    foreach ($option in $values.GetEnumerator()) {
-        $found = @($lines | Where-Object { ($_ -split ',', 2)[1] -ceq $option.Key })
-        if ($found.Count -ne 1) { throw "Unexpected option row: $($option.Key)" }
-        $index = [Array]::IndexOf($lines, $found[0])
-        $lines[$index] = "$($option.Value),$($option.Key)"
-    }
-    [IO.File]::WriteAllLines($options, $lines)
-    if ($values.simulation -eq 0) {
-        'setoptions.csv, filenames.csv, input_data_default.csv' |
-            Set-Content -LiteralPath "$folder/set_parameter_filenames.csv"
-    } else {
-        $filenames = Join-Path $folder 'input/filenames.csv'
-        $names = [IO.File]::ReadAllLines($filenames)
-        $index = [Array]::IndexOf($names, 'mSCOPE_csv,')
-        if ($index -lt 0) { throw 'Unexpected filename configuration' }
-        $names[$index] = 'mSCOPE_csv,input_mSCOPE_timeseries.csv'
-        [IO.File]::WriteAllLines($filenames, $names)
-        Copy-Item -LiteralPath "$folder/input/dataset mSCOPE_ts/input_mSCOPE_timeseries.csv" -Destination "$folder/input/dataset for_verification"
-        if ($case.Key -eq 'S4-short-layered-time-series') {
-            $parametersFile = Join-Path $folder 'input/input_data_latin_hypercube.csv'
-            $parameters = [IO.File]::ReadAllText($parametersFile)
-            $endDate = [regex]'(?m)^endDOY,20300101(?=,)'
-            if ($endDate.Matches($parameters).Count -ne 1) { throw 'Unexpected end date row' }
-            [IO.File]::WriteAllText($parametersFile, $endDate.Replace($parameters, 'endDOY,20200102'))
+Get-FileHash -LiteralPath scripts/S4.patch,scripts/S6.patch,scripts/ebal-diagnostics.patch | ForEach-Object {
+    "$($_.Hash)  $(Split-Path -Leaf $_.Path)"
+} | Add-Content run-context.txt
+foreach ($name in $base) {
+    foreach ($mode in 'faithful','corrected') {
+        $label = "$name-$mode"
+        $folder = Join-Path 'cases' $label
+        New-Item -ItemType Directory -Path $folder | Out-Null
+        foreach ($item in 'SCOPE.m','soltir_tp7.m','set_parameter_filenames.csv','src','input') {
+            Copy-Item -LiteralPath "model/$item" -Destination $folder -Recurse
         }
-    }
-    if ((Get-FileHash -LiteralPath "$folder/SCOPE.m").Hash -ne (Get-FileHash -LiteralPath 'model/SCOPE.m').Hash) {
-        throw "Upstream source differs in $($case.Key)"
-    }
-    if ($case.Key -ne 'S6-original-layered') {
-        git apply --ignore-space-change --directory="cases/$($case.Key)" -- scripts/S6.patch
-        if ($LASTEXITCODE) { throw "S6 patch did not apply to $($case.Key)" }
+        $options = Join-Path $folder 'input/setoptions.csv'
+        $text = [IO.File]::ReadAllText($options).Replace('1,verify','0,verify').Replace('1,saveCSV','0,saveCSV').Replace('0,mSCOPE','1,mSCOPE')
+        [IO.File]::WriteAllText($options,$text)
+        $files = Join-Path $folder 'input/filenames.csv'
+        [IO.File]::WriteAllText($files,[IO.File]::ReadAllText($files).Replace('mSCOPE_csv,','mSCOPE_csv,input_mSCOPE_timeseries.csv'))
+        $layers = Join-Path $folder 'input/dataset for_verification/input_mSCOPE_timeseries.csv'
+        Copy-Item -LiteralPath "$folder/input/dataset mSCOPE_ts/input_mSCOPE_timeseries.csv" -Destination $layers
+        if ($name -ne 'long') {
+            $params = Join-Path $folder 'input/input_data_latin_hypercube.csv'
+            $text=[IO.File]::ReadAllText($params)
+            $pattern=[regex]'(?m)^endDOY,20300101(?=,)'
+            if ($pattern.Matches($text).Count -ne 1) { throw 'Unexpected end date row' }
+            [IO.File]::WriteAllText($params,$pattern.Replace($text,'endDOY,20200102'))
+        }
+        if ($name -in 'equal','perturbed') {
+            $rows = [IO.File]::ReadAllLines($layers)
+            $fields = $rows[0].Split(',')
+            $dry = [Array]::IndexOf($fields,'pCdm')
+            $water = [Array]::IndexOf($fields,'pCw')
+            if ($dry -lt 0 -or $water -lt 0) { throw 'Layer fields missing' }
+            for ($j=1; $j -lt $rows.Count; $j++) {
+                $cells = $rows[$j].Split(',')
+                if ($name -eq 'equal') {
+                    for ($layer=0; $layer -lt 3; $layer++) { $cells[$dry+$layer] = $cells[$water+$layer] }
+                } else { $cells[$dry+1] = '0.018' }
+                $rows[$j] = $cells -join ','
+            }
+            [IO.File]::WriteAllLines($layers,$rows)
+        }
+        $inputHashes = Join-Path $folder 'input.sha256'
+        $filesToHash = @(Get-ChildItem -LiteralPath "$folder/input" -File -Recurse)
+        $filesToHash += Get-Item -LiteralPath "$folder/set_parameter_filenames.csv"
+        $rows = $filesToHash | ForEach-Object {
+            "$((Get-FileHash -LiteralPath $_.FullName).Hash)  $([IO.Path]::GetRelativePath((Resolve-Path $folder).Path,$_.FullName).Replace('\','/'))"
+        } | Sort-Object
+        [IO.File]::WriteAllLines($inputHashes,$rows)
+        if ($mode -eq 'faithful') { $copies[$name]=$rows -join "\n" }
+        elseif (($rows -join "\n") -cne $copies[$name]) { throw "$name pair uses different inputs" }
+        foreach ($patch in @('S6.patch','ebal-diagnostics.patch')) {
+            git apply --ignore-space-change --directory="cases/$label" -- "scripts/$patch"
+            if ($LASTEXITCODE) { throw "$patch failed in $label" }
+        }
+        if ($mode -eq 'corrected') {
+            git apply --ignore-space-change --directory="cases/$label" -- scripts/S4.patch
+            if ($LASTEXITCODE) { throw "S4 failed in $label" }
+        }
+        $driver = Join-Path $folder 'SCOPE.m'
+        $text = [IO.File]::ReadAllText($driver)
+        $anchor = '        leafopt = fluspect_mSCOPE(mly,spectral,leafbio,optipar, nl);'
+        if (-not $text.Contains($anchor)) { throw "S4 trace anchor missing in $label" }
+        $trace = '        s4_trace(k,:) = [k,nl,mly.pCdm,mly.pCw,mly_ts.pCdm(k,:),mly_ts.pCw(k,:)];'
+        [IO.File]::WriteAllText($driver,$text.Replace($anchor,$trace+[char]10+$anchor))
     }
 }

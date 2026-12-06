@@ -1,0 +1,7 @@
+diff --git a/src/fluxes/ebal.m b/src/fluxes/ebal.m
+--- a/src/fluxes/ebal.m
++++ b/src/fluxes/ebal.m
+@@ -284 +284,3 @@
++fprintf('SCOPE_EBAL_DETAIL %d %d %.17g %.17g %.17g\n', ...
++        k,counter,maxEBercu,maxEBerch,maxEBers);
+ iter.counter    = counter;

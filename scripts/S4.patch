@@ -1,0 +1,12 @@
+diff --git a/SCOPE.m b/SCOPE.m
+--- a/SCOPE.m
++++ b/SCOPE.m
+@@ -306,7 +306,7 @@
+            mly.totLAI = sum(mly.pLAI);
+            mly.pCab   = mly_ts.pCab(k, :);
+            mly.pCca   = mly_ts.pCca(k, :);
+-           mly.pCdm   = mly_ts.pCw(k, :);
++           mly.pCdm   = mly_ts.pCdm(k, :);
+            mly.pCw    = mly_ts.pCw(k, :);
+            mly.pCs    = mly_ts.pCs(k, :);
+            mly.pN     = mly_ts.pN(k, :);

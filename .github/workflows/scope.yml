@@ -1,4 +1,4 @@
-name: SCOPE S6 layer index patch baseline
+name: SCOPE S4 dry matter mapping comparison
 
 on:
   workflow_dispatch:
@@ -33,10 +33,13 @@ jobs:
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
-          name: scope-S6-patch-baseline
+          name: scope-S4-comparison
           path: |
             run-context.txt
-            scripts/S6.patch
+            scripts/*.patch
+            cases/*/s4-*
+            cases/*/ebal_diagnostics.csv
+            cases/*/input.sha256
             cases/*/matlab.log
             cases/*/result.json
             cases/*/snapshot.mat
