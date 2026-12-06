@@ -11,6 +11,9 @@ end
 
 function execute_scope
 SCOPE;
+if options.calc_vert_profiles
+    save('snapshot.mat','profiles','-v7');
+end
 fclose('all');
 binary = fullfile(Output_dir,'binary64');
 mkdir(binary);
