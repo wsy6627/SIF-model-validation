@@ -33,10 +33,11 @@ jobs:
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
-          name: scope-option-coverage
+          name: detailed-reference
           path: |
             run-context.txt
-            cases/*/matlab.log
+            cases/*/ebal_trace.bin
+            cases/*/input/dataset for_verification/vegetation.csv
             cases/*/input.sha256
             cases/*/result.json
             cases/*/snapshot.mat
