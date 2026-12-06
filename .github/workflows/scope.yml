@@ -1,4 +1,4 @@
-name: SCOPE upstream behavior probes
+name: SCOPE S3 output patch baseline
 
 on:
   workflow_dispatch:
@@ -33,9 +33,10 @@ jobs:
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
-          name: scope-upstream-probes
+          name: scope-S3-patch-baseline
           path: |
             run-context.txt
+            scripts/S3.patch
             cases/*/matlab.log
             cases/*/result.json
             cases/*/snapshot.mat
