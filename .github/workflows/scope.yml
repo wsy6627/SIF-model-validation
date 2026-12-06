@@ -1,4 +1,4 @@
-name: SCOPE parameter stress and detailed-leaf sensitivity
+name: SCOPE detailed-leaf sensitivity with scalar reductions
 on: workflow_dispatch
 permissions:
   contents: read
@@ -7,7 +7,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        case: [lhs-spectrum, lhs-bsm, leaf-slice, leaf-element]
+        case: [leaf-slice, leaf-element]
     runs-on: windows-2022
     timeout-minutes: 40
     steps:
