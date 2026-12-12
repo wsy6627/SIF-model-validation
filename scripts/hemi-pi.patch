@@ -1,0 +1,7 @@
+--- a/src/RTMs/RTMt_sb.m
++++ b/src/RTMs/RTMt_sb.m
+@@ -140,3 +140,3 @@
+     Tbr2        = (Eoutte/constants.sigmaSB)^0.25;
+-    rad.Eoutte_ = Planck(spectral.wlS,Tbr2);
++    rad.Eoutte_ = pi*Planck(spectral.wlS,Tbr2);
+ end

@@ -1,4 +1,4 @@
-name: SCOPE revised lite reference cases
+name: SCOPE hemispherical thermal spectral exitance
 
 on:
   workflow_dispatch:
@@ -33,21 +33,20 @@ jobs:
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
-          name: scope-lite-reference
+          name: scope-hemi-pi
           path: |
             run-context.txt
             scripts/*.patch
-            cases/*/layer-*.csv
             cases/*/source.sha256
-            cases/*/optical-*.bin
-            cases/*/ebal_diagnostics.csv
             cases/*/input.sha256
-            cases/*/matlab.log
             cases/*/input/setoptions.csv
             cases/*/input/filenames.csv
-            cases/*/input/input_data_latin_hypercube.csv
-            cases/*/input/dataset for_verification/input_mSCOPE_timeseries.csv
-            cases/*/set_parameter_filenames.csv
-            cases/*/input/input_data_default.csv
-            cases/*/output/verification_run_*/**
+            cases/*/matlab.log
+            cases/*/fixed.bin
+            cases/*/trace.bin
+            cases/*/layer-temperatures.csv
+            cases/*/output/verification_run_*/binary64/**
+            cases/*/output/verification_run_*/Eout_spectrum.csv
+            cases/*/output/verification_run_*/radiation.csv
+            cases/*/output/verification_run_*/fluxes.csv
           if-no-files-found: error
