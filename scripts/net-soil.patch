@@ -1,0 +1,8 @@
+--- a/src/RTMs/RTMt_sb.m
++++ b/src/RTMs/RTMt_sb.m
+@@ -156,3 +156,3 @@
+ Rnhc            = epsc*(Emin(1:end-1) + Eplu(2:end)) - 2*(Hcsh);
+-Rnus            = epss*(Emin(nl+1) - Hssu);                       % sunlit soil
+-Rnhs            = epss*(Emin(nl+1) - Hssh);                      % shaded soil
++Rnus            = epss*Emin(nl+1) - Hssu;                       % sunlit soil
++Rnhs            = epss*Emin(nl+1) - Hssh;                      % shaded soil

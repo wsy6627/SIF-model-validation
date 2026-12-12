@@ -1,4 +1,4 @@
-name: SCOPE revised lite reference cases
+name: SCOPE soil net longwave paired experiment
 
 on:
   workflow_dispatch:
@@ -33,7 +33,7 @@ jobs:
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
-          name: scope-lite-reference
+          name: scope-soil-net-longwave
           path: |
             run-context.txt
             scripts/*.patch
@@ -48,6 +48,11 @@ jobs:
             cases/*/input/input_data_latin_hypercube.csv
             cases/*/input/dataset for_verification/input_mSCOPE_timeseries.csv
             cases/*/set_parameter_filenames.csv
-            cases/*/input/input_data_default.csv
-            cases/*/output/verification_run_*/**
+            cases/*/iterations.csv
+            cases/*/fixed.csv
+            cases/*/output/verification_run_*/binary64/**
+            cases/*/output/verification_run_*/fluxes.csv
+            cases/*/output/verification_run_*/radiation.csv
+            cases/*/output/verification_run_*/vegetation.csv
+            cases/*/output/verification_run_*/aPAR.csv
           if-no-files-found: error

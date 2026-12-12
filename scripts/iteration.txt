@@ -1,0 +1,11 @@
+    % Read-only diagnostics, identical in the two runs.
+    lwBad = sum(~isfinite([EBercu(:);EBerch(:);EBers(:)]));
+    lwETc = aggregator(LAI,lEcu./lambdau,lEch./lambdah,Fc,canopy,integr);
+    lwETs = Fs*(lEs./lambdas);
+    lwRecord = [k,counter,SoilHeatMethod,soil.rs_thermal,Ps(end),Ts(:)',rad.Emint(end), ...
+        rad.Eplut(end),rad.Eoutte,rad.Rnhs,rad.Rnus,rad.Rnhst,rad.Rnust, ...
+        Rns(:)',lEs(:)',Hs(:)',G(:)',EBers(:)',maxEBercu,maxEBerch,maxEBers,lwBad, ...
+        3600*lwETc,3600*lwETs,sum(abs(Tcu(:))>100)+sum(abs(Tch(:))>100)];
+    lwFid = fopen('iterations.csv','a');
+    fprintf(lwFid,[repmat('%.17g,',1,numel(lwRecord)-1),'%.17g\n'],lwRecord);
+    fclose(lwFid);

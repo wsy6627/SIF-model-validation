@@ -7,6 +7,10 @@ for j = 1:numel(runs)
     diary('matlab.log');
     disp(version);
     execute_scope;
+    assert(strcmpi(which('RTMt_sb'),fullfile(pwd,'src','RTMs','RTMt_sb.m')));
+    if startsWith(runs(j).name,'uniform-')
+        fixed_soil;
+    end
     diary off;
     cd(root);
 end
@@ -14,7 +18,7 @@ end
 
 function execute_scope
 SCOPE;
-assert(ismember(telmax,[1,2,30]));
+assert(telmax==30);
 binaryDir = fullfile(Output_dir,'binary64');
 mkdir(binaryDir);
 copyfile(fullfile(Output_dir,'*.bin'),binaryDir);
