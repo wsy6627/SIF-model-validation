@@ -1,0 +1,1194 @@
+{
+  "description": "All input trees derive from official_files. Hashes use LF for text and unmodified bytes for PNG/MAT. Each case maps changed paths to rules; copy_from defaults to the same official path (or empty when new). Each replace_lines entry gives a zero-based half-open slice of the original lines and its replacement, including line endings. The CSV run changes only saveCSV from 0 to 1.",
+  "official_files": {
+    "input/dataset dat/Rin_.dat": "55c6d887eb776da5948edcfdc603cf348a5ecd82d9f16ca0f3722ac65992d598",
+    "input/dataset dat/Rli_.dat": "b19cb81e5d44ceadba49e022405a7d87a193c7d8e01389dad2947b01c2ad57be",
+    "input/dataset dat/Ta_.dat": "fe0d6d31989ba369a18704d879a7761dc74d5baf8ce0f03d73df66d6b10c73c6",
+    "input/dataset dat/ea_.dat": "6236372f5ba32ce11bde34df90cecea16309ce2419709fd7033ae7608cf3e31e",
+    "input/dataset dat/p_.dat": "0f8940f2016bf706280170949c4dbefdf33010b4f7deb1f6ffb8f34ba96b63c1",
+    "input/dataset dat/readme.txt": "97e6b0a1771a694463dbb11a49e6e8ebd53d5c229673721b19a05c7502134b17",
+    "input/dataset dat/t_.dat": "5ed4077b6dd45624b6068165e6819b45a921355ede6d62ba0ce6b573a8bfddf4",
+    "input/dataset dat/table_Jmax_.dat": "01385eabfb8068986582a18639026d9522883e95ede67144a4270415592fef67",
+    "input/dataset dat/table_Vcmax_.dat": "715536656edd0a04678817ddb36e817d80e63bb406ef4eb1667ec2e5e2c2c551",
+    "input/dataset dat/u_.dat": "44dfafc6dea38550424a413dc693164ae30f2d883db67f271b3e023edaf49116",
+    "input/dataset dat/year_.dat": "e0ca9e8a2d62e27b3e0be97a5fd7acdb4e4f8008295fdcb99eac8be7ff0a530c",
+    "input/dataset for_verification/input_borders.csv": "06276dca92f26e8025dfdd09a36de7333ecac83add917bcb9ec83e2091ce5c1b",
+    "input/dataset for_verification/input_data_latin_hypercube_ts.csv": "43c8ccf37d34fe9a415599742c4bc6cf7f8f80c139cec23ece3a00147b47678f",
+    "input/dataset mSCOPE_ts/ec_berkeley.csv": "83a6efdb9041e1ab1d472b992eacd41eb70822c4512b11ca327cab999eb8eb22",
+    "input/dataset mSCOPE_ts/input_mSCOPE_timeseries.csv": "1ff66b07d61e5a33393456317256f46ae3aac0fb066b4f2d35c05782d5459272",
+    "input/dataset mSCOPE_ts/interpolatable.csv": "4661081e19423997e4dee55d448bc46bfff38c0928b960a72277d3366f7605db",
+    "input/dataset mSCOPE_ts/ts_input.csv": "4f5c404853bc7c4e986a98756256e26195297a3d92908d8972c9c7ba5690a5e7",
+    "input/directional/brdf_angles.dat": "f93b3b71575f22eff4fba2cd4ddcb749d303fbd2cef8c083137cfe5ed6c9cff1",
+    "input/directional/brdf_angles2.dat": "618dca715cb53f68f69b31c6b16a57a3027264ab19a18b65cd6bb9f7adf3df6f",
+    "input/directional/brdf_angles_no_oversampling.dat": "b768171ed594fffa864dd4853909833dad4835a5f0b64065aed5cd17619675bc",
+    "input/filenames.csv": "85cb39f2f7bc57c2e1480646205ae28dce3d17bd03788059125d293f45064ec1",
+    "input/fluspect_parameters/Optipar2017_ProspectD.mat": "03bd2dfc37e11fa085f00013ce99d6c8ed5a0b427e4c65211f4d32e36f8cc596",
+    "input/fluspect_parameters/Optipar2021_ProspectPRO_CX.mat": "eeaad96a1646bc238aa580a50b3d4e68bbf193a59eb63555c1f2c4bdd69ed63a",
+    "input/input_data_default.csv": "6d15bb3099ece2420b1cb0e15f5e150a30f868c1616201dd62f11ad32ff0e481",
+    "input/input_data_latin_hypercube.csv": "8b7b02d660cf49b5a14bfbb9ebdd567762612c027b5d742229ded66a060ff2cb",
+    "input/leafangles/LIDFs.png": "eed2b5683b7340079d9be7fcff36d30ad0fb0f6645bc0c140a95aa46de01f964",
+    "input/leafangles/soybean_minngold_leafangles.dat": "9956ddf6f62b90a9249cdcc8f10038619b5374294d5d11c65ada6cc10e331747",
+    "input/leafangles/soybean_wildtype_leafangles.dat": "d4cf9623c94b40fecf087da7b6fedfa73d817dd62ff464d01ea49809d9635fb7",
+    "input/mSCOPE.csv": "de83b987153f9e6339e124c5c45f70455312943116f30b3eeadf9288cc05c2ba",
+    "input/radiationdata/Esky_.dat": "1fe2ee00605052a05bdbccfffc6eb33b6f6ffe99a3cac6b37396cd2ca939efc3",
+    "input/radiationdata/Esun_.dat": "58e43f25b1d01a6b5ea5412474e45151db367ecf4d8bc772a0802931e962fdcf",
+    "input/radiationdata/FLEX-S3_std.atm": "a5f819fa52bd38241928f0551a412001bc69c9b77cf97fdd5f5a19b25b60afb4",
+    "input/radiationdata/FLEX-S3_std.tp5": "7e92a6d137179c23d38c8fa6fefaf715ed965203767a1c6a2e63df465db247b5",
+    "input/radiationdata/desktop.ini": "79b671e572ede9311c8f8e43441cd51e0b5329dd178f28c566eaf95b25d3efe1",
+    "input/radiationdata/example_rad_file.csv": "0977976898d52e1d1e359f2bada85b5e2f906335a0919e7d205945f1088ae0a4",
+    "input/setoptions.csv": "c5d430a6bbafe773c20fe80f12e81e7a38b48bed2db5c631c8f9a8407cd7181a",
+    "input/soil_spectra/soilnew.txt": "cf70ed4cddaf94baec1f753ceda5f2c08a1fc37d4a7ea7ec05728f04b21920f4",
+    "set_parameter_filenames.csv": "4f5c80502014592d910a9a1145237fc3a01b23a4adb5604dcbb1eaa2318dc841"
+  },
+  "rules": {
+    "BSM/setoptions.csv": {
+      "sha256": "184302e2d37646751f544923bd07dab147cb5680db9cf9d6cf520aaff8a91da0",
+      "replace_lines": [
+        [
+          4,
+          5,
+          [
+            "1,soilspectrum\n"
+          ]
+        ],
+        [
+          7,
+          9,
+          [
+            "0,verify\n",
+            "0,saveCSV\n"
+          ]
+        ],
+        [
+          10,
+          11,
+          [
+            "0,simulation\n"
+          ]
+        ]
+      ]
+    },
+    "BSM/set_parameter_filenames.csv": {
+      "sha256": "302529b833d7cf0a8d4e0d6257d53e3b1717683a79718785fe118c6330e071cc",
+      "replace_lines": [
+        [
+          0,
+          1,
+          [
+            "setoptions.csv, filenames.csv, input_data_default.csv\n"
+          ]
+        ]
+      ]
+    },
+    "C4-empirical/input_data_default.csv": {
+      "sha256": "03cd984cab8338973e4f1cd5f7bba37e98604b13874e8242880763061febcde0",
+      "replace_lines": [
+        [
+          17,
+          18,
+          [
+            "Type,1\n"
+          ]
+        ]
+      ]
+    },
+    "C4-empirical/setoptions.csv": {
+      "sha256": "33b8d6bad5bddcf74d202998d6893fdc551b0440251e46c292f3c165db8acd30",
+      "replace_lines": [
+        [
+          7,
+          9,
+          [
+            "0,verify\n",
+            "0,saveCSV\n"
+          ]
+        ],
+        [
+          10,
+          11,
+          [
+            "0,simulation\n"
+          ]
+        ]
+      ]
+    },
+    "S1-fluorescence-2/setoptions.csv": {
+      "sha256": "f2d3529c11172ca9fc36555f55067e7892a9b26a68d9c8494819df30b1982d18",
+      "replace_lines": [
+        [
+          5,
+          6,
+          [
+            "2,Fluorescence_model\n"
+          ]
+        ],
+        [
+          7,
+          9,
+          [
+            "0,verify\n",
+            "0,saveCSV\n"
+          ]
+        ],
+        [
+          10,
+          11,
+          [
+            "0,simulation\n"
+          ]
+        ]
+      ]
+    },
+    "S2-Magnani-C3/setoptions.csv": {
+      "sha256": "5203f7df777fbf58d81426a14bca5b1e70187fad0f88af51c8d583fae9ebb734",
+      "replace_lines": [
+        [
+          5,
+          6,
+          [
+            "1,Fluorescence_model\n"
+          ]
+        ],
+        [
+          7,
+          9,
+          [
+            "0,verify\n",
+            "0,saveCSV\n"
+          ]
+        ],
+        [
+          10,
+          11,
+          [
+            "0,simulation\n"
+          ]
+        ]
+      ]
+    },
+    "S3-no-full-spectra/setoptions.csv": {
+      "sha256": "b2e6638ed772487fc3b087c89b5e3a571bf90767c3aca7c6590a5e7dd351e693",
+      "replace_lines": [
+        [
+          7,
+          9,
+          [
+            "0,verify\n",
+            "0,saveCSV\n"
+          ]
+        ],
+        [
+          10,
+          11,
+          [
+            "0,simulation\n"
+          ]
+        ],
+        [
+          16,
+          17,
+          [
+            "0,save_spectral\n"
+          ]
+        ]
+      ]
+    },
+    "S4-layered-time-series/input_mSCOPE_timeseries.csv": {
+      "sha256": "1ff66b07d61e5a33393456317256f46ae3aac0fb066b4f2d35c05782d5459272",
+      "copy_from": "input/dataset mSCOPE_ts/input_mSCOPE_timeseries.csv"
+    },
+    "S4-layered-time-series/filenames.csv": {
+      "sha256": "f6a719f9e9075ad563ece7624756b5aeefe5ed23acf1cf0d8a10435f33d1ba52",
+      "replace_lines": [
+        [
+          8,
+          9,
+          [
+            "mSCOPE_csv,input_mSCOPE_timeseries.csv\n"
+          ]
+        ]
+      ]
+    },
+    "S4-layered-time-series/setoptions.csv": {
+      "sha256": "137c97b4317bda719e8e498986c559a7b0642cc2103308585d56bb3dec30a96b",
+      "replace_lines": [
+        [
+          7,
+          10,
+          [
+            "0,verify\n",
+            "0,saveCSV\n",
+            "1,mSCOPE\n"
+          ]
+        ]
+      ]
+    },
+    "S4-short-layered-time-series/input_data_latin_hypercube.csv": {
+      "sha256": "210ab528b3fc44bfe38557dc083f8fb6da1b8d7ef6bb29e4741e4964564319fb",
+      "replace_lines": [
+        [
+          79,
+          80,
+          [
+            "endDOY,20200102,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,\n"
+          ]
+        ]
+      ]
+    },
+    "S5-vertical-profiles/setoptions.csv": {
+      "sha256": "85a9e254215b8667d33b5d3ec9650fccb11b1df716217cbddf473724106f8a11",
+      "replace_lines": [
+        [
+          7,
+          9,
+          [
+            "0,verify\n",
+            "0,saveCSV\n"
+          ]
+        ],
+        [
+          10,
+          11,
+          [
+            "0,simulation\n"
+          ]
+        ],
+        [
+          12,
+          13,
+          [
+            "1,calc_vert_profiles\n"
+          ]
+        ]
+      ]
+    },
+    "cartesian-and-layer-threshold/input_data_default.csv": {
+      "sha256": "463969b928c935f7e44f0c4931ca15607e3fa9289ed96d6038c6c3d75f542da6",
+      "replace_lines": [
+        [
+          1,
+          2,
+          [
+            "Cab,40,80\n"
+          ]
+        ],
+        [
+          57,
+          58,
+          [
+            "Rin,199,200,201\n"
+          ]
+        ]
+      ]
+    },
+    "cartesian-and-layer-threshold/setoptions.csv": {
+      "sha256": "8bda56e7fd946a6166e5ebf60c22c69c31d9af2ab886f53a6bdf51db8ee0b166",
+      "replace_lines": [
+        [
+          7,
+          9,
+          [
+            "0,verify\n",
+            "0,saveCSV\n"
+          ]
+        ],
+        [
+          10,
+          11,
+          [
+            "2,simulation\n"
+          ]
+        ]
+      ]
+    },
+    "directional-BRDF/brdf_angles2.dat": {
+      "sha256": "1e2df399ce9bfd91160f4f843068829af436ab5bb1bdfd60b0416926fc2408a8",
+      "replace_lines": [
+        [
+          0,
+          333,
+          [
+            "0 0\n",
+            "20 45\n",
+            "45 180\n"
+          ]
+        ]
+      ]
+    },
+    "directional-BRDF/setoptions.csv": {
+      "sha256": "444de025469ae74d19fdcbc1ded469302e88201a0095d732fb8dd5af1b9e8a3f",
+      "replace_lines": [
+        [
+          7,
+          9,
+          [
+            "0,verify\n",
+            "0,saveCSV\n"
+          ]
+        ],
+        [
+          10,
+          12,
+          [
+            "0,simulation\n",
+            "1,calc_directional\n"
+          ]
+        ]
+      ]
+    },
+    "external-LIDF/filenames.csv": {
+      "sha256": "43161f3e672b227e98adc809e9c4789c792d9d774fbb5574975b8afdac8eb3ea",
+      "replace_lines": [
+        [
+          72,
+          73,
+          [
+            "LIDF_file,soybean_wildtype_leafangles.dat\n"
+          ]
+        ]
+      ]
+    },
+    "first-missing-patched/input_data_latin_hypercube_ts.csv": {
+      "sha256": "17cd109f3f6ea7c83e33a6cf3c7f175a1f5e6a9759a27b5f1323e78afd22db50",
+      "replace_lines": [
+        [
+          1,
+          2,
+          [
+            "1,80,20,0,0.012,0.01,0,1.4,3,-0.35,-0.15,70,12,-9999,20,0.64,30,0,90\n"
+          ]
+        ],
+        [
+          4,
+          31,
+          []
+        ]
+      ]
+    },
+    "first-missing-patched/input_data_latin_hypercube.csv": {
+      "sha256": "09268c5046c9217cc89b0047fd86375d225c629a22bc823ebdba7681c53da35d",
+      "replace_lines": [
+        [
+          79,
+          80,
+          [
+            "endDOY,20200103\n"
+          ]
+        ]
+      ]
+    },
+    "first-missing-patched/setoptions.csv": {
+      "sha256": "d0f15f217580587b0e36cd1661df4108259f3488b95e839a937ad37956c374f6",
+      "replace_lines": [
+        [
+          7,
+          9,
+          [
+            "0,verify\n",
+            "0,saveCSV\n"
+          ]
+        ]
+      ]
+    },
+    "layered-batch/input_data_default.csv": {
+      "sha256": "29073fecd50a2cd5dfa652b22fdc8a297a4de5dce5ada17a1806534a701f186b",
+      "replace_lines": [
+        [
+          57,
+          58,
+          [
+            "Rin,600,590\n"
+          ]
+        ]
+      ]
+    },
+    "layered-batch/setoptions.csv": {
+      "sha256": "78fcfe25d3b1a16aea4d498d7828534ba4187ad5178a1a28097bd772f0abd11a",
+      "replace_lines": [
+        [
+          7,
+          11,
+          [
+            "0,verify\n",
+            "0,saveCSV\n",
+            "1,mSCOPE\n",
+            "0,simulation\n"
+          ]
+        ]
+      ]
+    },
+    "lite-detailed/setoptions.csv": {
+      "sha256": "6398d0e07a6468e9b8cec97ad5dd7de22e3aaa9ac62c395f7e34480c44d9081c",
+      "replace_lines": [
+        [
+          0,
+          1,
+          [
+            "0,lite\n"
+          ]
+        ],
+        [
+          7,
+          9,
+          [
+            "0,verify\n",
+            "0,saveCSV\n"
+          ]
+        ],
+        [
+          10,
+          11,
+          [
+            "0,simulation\n"
+          ]
+        ]
+      ]
+    },
+    "low-light-199/input_data_default.csv": {
+      "sha256": "62133c5d97ccc39f202f1bb28c07dba7c44d0b50be7977515c657b2d3fa1f225",
+      "replace_lines": [
+        [
+          57,
+          58,
+          [
+            "Rin,199\n"
+          ]
+        ]
+      ]
+    },
+    "low-light-200/input_data_default.csv": {
+      "sha256": "5269e4ff6a21773c4e7c5d8196e91206b1b3d22f9590bfddb38b24ea971c7a75",
+      "replace_lines": [
+        [
+          57,
+          58,
+          [
+            "Rin,200\n"
+          ]
+        ]
+      ]
+    },
+    "low-light-stability-off/setoptions.csv": {
+      "sha256": "00d9cd5de5c8bd684f0675541cd5a29fb40bc3de40cdff9b8375e7fbb8f4e637",
+      "replace_lines": [
+        [
+          7,
+          9,
+          [
+            "0,verify\n",
+            "0,saveCSV\n"
+          ]
+        ],
+        [
+          10,
+          11,
+          [
+            "0,simulation\n"
+          ]
+        ],
+        [
+          15,
+          16,
+          [
+            "0,MoninObukhov\n"
+          ]
+        ]
+      ]
+    },
+    "middle-missing-patched/input_data_latin_hypercube_ts.csv": {
+      "sha256": "b588cb756aaba0a7bbb1cdcc86e8935c7906715925d9ad9265d15d7b7bffb818",
+      "replace_lines": [
+        [
+          2,
+          3,
+          [
+            "2,54.004,3.9681,4.5415,0.018,0.0745,1.0093,1.375,4.1656,0.2978,-0.3354,106.329,14.657,-9999,-0.6413,0.4034,51.5291,48.7833,133.9237\n"
+          ]
+        ],
+        [
+          4,
+          31,
+          []
+        ]
+      ]
+    },
+    "no-fluorescence/setoptions.csv": {
+      "sha256": "f2fdd7f1fc3142fbf3b2450c03aefdf540683fa314a8b727774d176470986847",
+      "replace_lines": [
+        [
+          1,
+          2,
+          [
+            "0,calc_fluor\n"
+          ]
+        ],
+        [
+          7,
+          9,
+          [
+            "0,verify\n",
+            "0,saveCSV\n"
+          ]
+        ],
+        [
+          10,
+          11,
+          [
+            "0,simulation\n"
+          ]
+        ]
+      ]
+    },
+    "no-planck/setoptions.csv": {
+      "sha256": "9abe991fab7f8b6cd61c64c3006e7547a79493c72ddc50ac84ba563b3304dcb4",
+      "replace_lines": [
+        [
+          2,
+          3,
+          [
+            "0,calc_planck\n"
+          ]
+        ],
+        [
+          7,
+          9,
+          [
+            "0,verify\n",
+            "0,saveCSV\n"
+          ]
+        ],
+        [
+          10,
+          11,
+          [
+            "0,simulation\n"
+          ]
+        ]
+      ]
+    },
+    "no-temperature-correction/setoptions.csv": {
+      "sha256": "29758871f6dd2419bb0a7c9454dff4f48c306c191242fe756453ebe6b38272bf",
+      "replace_lines": [
+        [
+          6,
+          9,
+          [
+            "0,applTcorr\n",
+            "0,verify\n",
+            "0,saveCSV\n"
+          ]
+        ],
+        [
+          10,
+          11,
+          [
+            "0,simulation\n"
+          ]
+        ]
+      ]
+    },
+    "no-xanthophyll/setoptions.csv": {
+      "sha256": "13a72f1ba1233d27c538770177ef7a6614916d6baa74113530717d8a6bb51c5e",
+      "replace_lines": [
+        [
+          3,
+          4,
+          [
+            "0,calc_xanthophyllabs\n"
+          ]
+        ],
+        [
+          7,
+          9,
+          [
+            "0,verify\n",
+            "0,saveCSV\n"
+          ]
+        ],
+        [
+          10,
+          11,
+          [
+            "0,simulation\n"
+          ]
+        ]
+      ]
+    },
+    "one/input_data_latin_hypercube.csv": {
+      "sha256": "ee4a246447f4a0f5f6bd56f3a7a98ef4568274add0a05eb4b59fc1ca7cef31ba",
+      "replace_lines": [
+        [
+          0,
+          51,
+          [
+            "PROSPECT,\n",
+            "Cab,5.53E+01\n",
+            "Cca,1.78E+01\n",
+            "Cdm,6.81E-03\n",
+            "Cw,2.84E-03\n",
+            "Cs,6.98E-01\n",
+            "Cant,9.28E-01\n",
+            "Cp,0\n",
+            "Cbc,0\n",
+            "N,2.70E+00\n",
+            "rho_thermal,0.01\n",
+            "tau_thermal,0.01\n",
+            ",\n",
+            "Leaf_Biochemical,\n",
+            "Vcmax25,1.20E+02\n",
+            "BallBerrySlope,1.31E+01\n",
+            "BallBerry0,0.01\n",
+            "Type,0\n",
+            "kV,0.6396\n",
+            "Rdparam,0.015\n",
+            "Kn0,2.48\n",
+            "Knalpha,2.83\n",
+            "Knbeta,0.114\n",
+            "Leaf_Biochemical_magnani,\n",
+            "Tyear,15\n",
+            "beta,0.507\n",
+            "kNPQs,0\n",
+            "qLs,1\n",
+            "stressfactor,1\n",
+            ",\n",
+            "Fluorescence,\n",
+            "fqe,0.01\n",
+            ",\n",
+            "Soil,\n",
+            "spectrum,1\n",
+            "rss,500\n",
+            "rs_thermal,0.06\n",
+            "cs,1.18E+03\n",
+            "rhos,1.80E+03\n",
+            "lambdas,1.55\n",
+            "SMC,0\n",
+            "BSMBrightness,0.5\n",
+            "BSMlat,25\n",
+            "BSMlon,45\n",
+            ",\n",
+            "Canopy,\n",
+            "LAI,4.60E+00\n",
+            "hc,2\n",
+            "LIDFa,4.47E-01\n",
+            "LIDFb,3.37E-01\n",
+            "leafwidth,0.1\n"
+          ]
+        ],
+        [
+          53,
+          88,
+          [
+            ",\n",
+            "Meteo,\n",
+            "z,10\n",
+            "Rin,3.02E+02\n",
+            "Ta,9.59E+00\n",
+            "Rli,300\n",
+            "p,970\n",
+            "ea,8.36E+00\n",
+            "u,2\n",
+            "Ca,380\n",
+            "Oa,209\n",
+            ",\n",
+            "Aerodynamic,\n",
+            "zo,0.246\n",
+            "d,1.34\n",
+            "Cd,0.3\n",
+            "rb,10\n",
+            "CR,0.35\n",
+            "CD1,20.6\n",
+            "Psicor,0.2\n",
+            "CSSOIL,0.01\n",
+            "rbs,10\n",
+            "rwc,0\n",
+            ",\n",
+            "timeseries,\n",
+            "startDOY,20060618\n",
+            "endDOY,20300101\n",
+            "LAT,52.25\n",
+            "LON,5.69\n",
+            "timezn,1\n",
+            ",\n",
+            "Angles,\n",
+            "tts,1.20E+01\n",
+            "tto,2.24E+00\n",
+            "psi,5.72E+01\n"
+          ]
+        ]
+      ]
+    },
+    "optipar-2017/filenames.csv": {
+      "sha256": "4147fe28f5903cb66ffcf150aba2bc3d47e05bc211bfe16e669abc90ebf733d0",
+      "replace_lines": [
+        [
+          4,
+          5,
+          [
+            "optipar_file,Optipar2017_ProspectD.mat\n"
+          ]
+        ]
+      ]
+    },
+    "soil-heat-0/setoptions.csv": {
+      "sha256": "1bcd1131025eecf859dc50f56e0dc1766e129bedcfbfcdc596f539b59913625c",
+      "replace_lines": [
+        [
+          7,
+          9,
+          [
+            "0,verify\n",
+            "0,saveCSV\n"
+          ]
+        ],
+        [
+          13,
+          14,
+          [
+            "0,soil_heat_method\n"
+          ]
+        ]
+      ]
+    },
+    "soil-heat-1/setoptions.csv": {
+      "sha256": "3e3afff0f69e1390e2a1fd4a3f0a627fae2291cff45c19a7ac32ac681a53194c",
+      "replace_lines": [
+        [
+          7,
+          9,
+          [
+            "0,verify\n",
+            "0,saveCSV\n"
+          ]
+        ],
+        [
+          13,
+          14,
+          [
+            "1,soil_heat_method\n"
+          ]
+        ]
+      ]
+    },
+    "soil-heat-3/setoptions.csv": {
+      "sha256": "02c3fdf088e41a699355cce82b39abaf3d8a6f2fca06af2f4b392868429ea587",
+      "replace_lines": [
+        [
+          7,
+          9,
+          [
+            "0,verify\n",
+            "0,saveCSV\n"
+          ]
+        ],
+        [
+          13,
+          14,
+          [
+            "3,soil_heat_method\n"
+          ]
+        ]
+      ]
+    },
+    "time-atmosphere-paths/FLEX-S3_std.atm": {
+      "sha256": "a5f819fa52bd38241928f0551a412001bc69c9b77cf97fdd5f5a19b25b60afb4",
+      "copy_from": "input/radiationdata/FLEX-S3_std.atm"
+    },
+    "time-atmosphere-paths/example_rad_file.csv": {
+      "sha256": "0977976898d52e1d1e359f2bada85b5e2f906335a0919e7d205945f1088ae0a4",
+      "copy_from": "input/radiationdata/example_rad_file.csv"
+    },
+    "time-atmosphere-paths/input_data_latin_hypercube_ts.csv": {
+      "sha256": "dd4dcea9affd931d00543a6266bddc925f290f1b8a36103bb50965ed97430122",
+      "replace_lines": [
+        [
+          0,
+          31,
+          [
+            "t,Cab,Cca,Cant,Cdm,Cw,Cs,N,LAI,LIDFa,LIDFb,Vcmax25,BallBerrySlope,Rin,Ta,RH,tts,tto,psi,atmos_path\n",
+            "1,80,20,0,0.012,0.01,0,1.4,3,-0.35,-0.15,70,12,600,20,0.64,30,0,90,FLEX-S3_std.atm\n",
+            "2,54.004,3.9681,4.5415,0.018,0.0745,1.0093,1.375,4.1656,0.2978,-0.3354,106.329,14.657,722.3293,-0.6413,0.4034,51.5291,48.7833,133.9237,example_rad_file.csv\n",
+            "3,27.9983,17.6359,4.2549,0.0014,0.0281,1.0781,3.1504,3.6807,0.3661,-0.0456,185.0287,8.3146,698.3758,9.1231,0.3691,39.0972,46.2077,13.7522,FLEX-S3_std.atm\n"
+          ]
+        ]
+      ]
+    },
+    "time-atmosphere-paths/filenames.csv": {
+      "sha256": "dea1f92cb885b4c10b7ab465304b93a80e1dd6383d03aea15e795ef8a4cf1078",
+      "replace_lines": [
+        [
+          11,
+          12,
+          [
+            "atmos_names,atmos_path\n"
+          ]
+        ]
+      ]
+    },
+    "time-leap-humidity-pressure/input_data_latin_hypercube_ts.csv": {
+      "sha256": "3d36064500d689f372a135c0efd92a0b1fc3cc5c2bd12c4899f767a5ccfb74cd",
+      "replace_lines": [
+        [
+          0,
+          31,
+          [
+            "t,Cab,Cca,Cant,Cdm,Cw,Cs,N,LAI,LIDFa,LIDFb,Vcmax25,BallBerrySlope,Rin,Ta,RH,tts,tto,psi,p_kpa\n",
+            "59,80,20,0,0.012,0.01,0,1.4,3,-0.35,-0.15,70,12,600,20,64,30,0,90,100\n",
+            "60,54.004,3.9681,4.5415,0.018,0.0745,1.0093,1.375,4.1656,0.2978,-0.3354,106.329,14.657,722.3293,-0.6413,40.339999999999996,51.5291,48.7833,133.9237,100\n",
+            "61,27.9983,17.6359,4.2549,0.0014,0.0281,1.0781,3.1504,3.6807,0.3661,-0.0456,185.0287,8.3146,698.3758,9.1231,36.91,39.0972,46.2077,13.7522,100\n"
+          ]
+        ]
+      ]
+    },
+    "time-leap-humidity-pressure/filenames.csv": {
+      "sha256": "18aeaf42ee5117b5acf5ca17f3a641332ecde5fce4e6a39ab304fd75b9ee5140",
+      "replace_lines": [
+        [
+          37,
+          38,
+          [
+            "p,p_kpa\n"
+          ]
+        ]
+      ]
+    },
+    "time-leap-humidity-pressure/input_data_latin_hypercube.csv": {
+      "sha256": "09a257f853990616703de9f9421343d3b0894b795b1222e8890e1a044f079752",
+      "replace_lines": [
+        [
+          79,
+          80,
+          [
+            "endDOY,20200301\n"
+          ]
+        ]
+      ]
+    },
+    "variable-soil-resistances/setoptions.csv": {
+      "sha256": "6d967ef55ca950dccb3514f4b0811cc177650ba9c165624ad298bdf5287e9747",
+      "replace_lines": [
+        [
+          7,
+          9,
+          [
+            "0,verify\n",
+            "0,saveCSV\n"
+          ]
+        ],
+        [
+          10,
+          11,
+          [
+            "0,simulation\n"
+          ]
+        ],
+        [
+          14,
+          15,
+          [
+            "1,calc_rss_rbs\n"
+          ]
+        ]
+      ]
+    },
+    "vegetation-interpolation/vegetation.csv": {
+      "sha256": "36785fc7ce428f1197883762080eecb0c69980a754f244a67cdea2804e2cf8dd",
+      "replace_lines": [
+        [
+          0,
+          0,
+          [
+            "t,Cab\n",
+            "20200101,36\n",
+            "20200103,62\n"
+          ]
+        ]
+      ]
+    },
+    "vegetation-interpolation/filenames.csv": {
+      "sha256": "01a4f510b943729c2c3108ee331b8022c6110fe2a8ec0064a14f7cfe0e022d75",
+      "replace_lines": [
+        [
+          27,
+          28,
+          [
+            "vegetation_retrieved_csv,vegetation.csv\n"
+          ]
+        ]
+      ]
+    },
+    "s4-equal/input_mSCOPE_timeseries.csv": {
+      "sha256": "3ba123dc15402c89373f410156389bc1f2355a0d5fe22b8186f3885700c08286",
+      "replace_lines": [
+        [
+          0,
+          0,
+          [
+            "t,pLAI,,,pCab,,,pCca,,,pCdm,,,pCw,,,pCs,,,pN,,\n",
+            "1,0.5,1,1.5,40,20,80,20,20,20,0.009,0.009,0.009,0.009,0.009,0.009,0,0,0,1.4,1.4,1.4\n",
+            "30,0.5,1,1.5,40,20,80,20,20,20,0.009,0.009,0.009,0.009,0.009,0.009,0,0,0,1.4,1.4,1.4\n",
+            "70,0.5,1,1.5,40,20,80,20,20,20,0.009,0.009,0.009,0.009,0.009,0.009,0,0,0,1.4,1.4,1.4\n",
+            "100,0.5,1,1.5,40,20,80,20,20,20,0.009,0.009,0.009,0.009,0.009,0.009,0,0,0,1.4,1.4,1.4\n"
+          ]
+        ]
+      ]
+    },
+    "s4-perturbed/input_mSCOPE_timeseries.csv": {
+      "sha256": "ffb799d15c55dca363150afe85ff84ebedd1d08366e4e3dcbc7148fb6859f89d",
+      "replace_lines": [
+        [
+          0,
+          0,
+          [
+            "t,pLAI,,,pCab,,,pCca,,,pCdm,,,pCw,,,pCs,,,pN,,\n",
+            "1,0.5,1,1.5,40,20,80,20,20,20,0.012,0.018,0.012,0.009,0.009,0.009,0,0,0,1.4,1.4,1.4\n",
+            "30,0.5,1,1.5,40,20,80,20,20,20,0.012,0.018,0.012,0.009,0.009,0.009,0,0,0,1.4,1.4,1.4\n",
+            "70,0.5,1,1.5,40,20,80,20,20,20,0.012,0.018,0.012,0.009,0.009,0.009,0,0,0,1.4,1.4,1.4\n",
+            "100,0.5,1,1.5,40,20,80,20,20,20,0.012,0.018,0.012,0.009,0.009,0.009,0,0,0,1.4,1.4,1.4\n"
+          ]
+        ]
+      ]
+    }
+  },
+  "cases": {
+    "BSM": {
+      "input/setoptions.csv": "BSM/setoptions.csv",
+      "set_parameter_filenames.csv": "BSM/set_parameter_filenames.csv"
+    },
+    "C4-empirical": {
+      "input/input_data_default.csv": "C4-empirical/input_data_default.csv",
+      "input/setoptions.csv": "C4-empirical/setoptions.csv",
+      "set_parameter_filenames.csv": "BSM/set_parameter_filenames.csv"
+    },
+    "S1-fluorescence-2": {
+      "input/setoptions.csv": "S1-fluorescence-2/setoptions.csv",
+      "set_parameter_filenames.csv": "BSM/set_parameter_filenames.csv"
+    },
+    "S2-Magnani-C3": {
+      "input/setoptions.csv": "S2-Magnani-C3/setoptions.csv",
+      "set_parameter_filenames.csv": "BSM/set_parameter_filenames.csv"
+    },
+    "S2-Magnani-C4": {
+      "input/input_data_default.csv": "C4-empirical/input_data_default.csv",
+      "input/setoptions.csv": "S2-Magnani-C3/setoptions.csv",
+      "set_parameter_filenames.csv": "BSM/set_parameter_filenames.csv"
+    },
+    "S3-no-full-spectra": {
+      "input/setoptions.csv": "S3-no-full-spectra/setoptions.csv",
+      "set_parameter_filenames.csv": "BSM/set_parameter_filenames.csv"
+    },
+    "S4-layered-time-series": {
+      "input/dataset for_verification/input_mSCOPE_timeseries.csv": "S4-layered-time-series/input_mSCOPE_timeseries.csv",
+      "input/filenames.csv": "S4-layered-time-series/filenames.csv",
+      "input/setoptions.csv": "S4-layered-time-series/setoptions.csv"
+    },
+    "S4-short-layered-time-series": {
+      "input/dataset for_verification/input_mSCOPE_timeseries.csv": "S4-layered-time-series/input_mSCOPE_timeseries.csv",
+      "input/filenames.csv": "S4-layered-time-series/filenames.csv",
+      "input/input_data_latin_hypercube.csv": "S4-short-layered-time-series/input_data_latin_hypercube.csv",
+      "input/setoptions.csv": "S4-layered-time-series/setoptions.csv"
+    },
+    "S5-vertical-profiles": {
+      "input/setoptions.csv": "S5-vertical-profiles/setoptions.csv",
+      "set_parameter_filenames.csv": "BSM/set_parameter_filenames.csv"
+    },
+    "batch": {
+      "input/setoptions.csv": "C4-empirical/setoptions.csv"
+    },
+    "cartesian-and-layer-threshold": {
+      "input/input_data_default.csv": "cartesian-and-layer-threshold/input_data_default.csv",
+      "input/setoptions.csv": "cartesian-and-layer-threshold/setoptions.csv",
+      "set_parameter_filenames.csv": "BSM/set_parameter_filenames.csv"
+    },
+    "directional-BRDF": {
+      "input/directional/brdf_angles2.dat": "directional-BRDF/brdf_angles2.dat",
+      "input/setoptions.csv": "directional-BRDF/setoptions.csv",
+      "set_parameter_filenames.csv": "BSM/set_parameter_filenames.csv"
+    },
+    "external-LIDF": {
+      "input/filenames.csv": "external-LIDF/filenames.csv",
+      "input/setoptions.csv": "C4-empirical/setoptions.csv",
+      "set_parameter_filenames.csv": "BSM/set_parameter_filenames.csv"
+    },
+    "first-missing-patched": {
+      "input/dataset for_verification/input_data_latin_hypercube_ts.csv": "first-missing-patched/input_data_latin_hypercube_ts.csv",
+      "input/input_data_latin_hypercube.csv": "first-missing-patched/input_data_latin_hypercube.csv",
+      "input/setoptions.csv": "first-missing-patched/setoptions.csv"
+    },
+    "layered-batch": {
+      "input/input_data_default.csv": "layered-batch/input_data_default.csv",
+      "input/setoptions.csv": "layered-batch/setoptions.csv",
+      "set_parameter_filenames.csv": "BSM/set_parameter_filenames.csv"
+    },
+    "layered-single": {
+      "input/setoptions.csv": "layered-batch/setoptions.csv",
+      "set_parameter_filenames.csv": "BSM/set_parameter_filenames.csv"
+    },
+    "lite-detailed": {
+      "input/setoptions.csv": "lite-detailed/setoptions.csv",
+      "set_parameter_filenames.csv": "BSM/set_parameter_filenames.csv"
+    },
+    "low-light-199": {
+      "input/input_data_default.csv": "low-light-199/input_data_default.csv",
+      "input/setoptions.csv": "C4-empirical/setoptions.csv",
+      "set_parameter_filenames.csv": "BSM/set_parameter_filenames.csv"
+    },
+    "low-light-200": {
+      "input/input_data_default.csv": "low-light-200/input_data_default.csv",
+      "input/setoptions.csv": "C4-empirical/setoptions.csv",
+      "set_parameter_filenames.csv": "BSM/set_parameter_filenames.csv"
+    },
+    "low-light-stability-off": {
+      "input/input_data_default.csv": "low-light-199/input_data_default.csv",
+      "input/setoptions.csv": "low-light-stability-off/setoptions.csv",
+      "set_parameter_filenames.csv": "BSM/set_parameter_filenames.csv"
+    },
+    "middle-missing-patched": {
+      "input/dataset for_verification/input_data_latin_hypercube_ts.csv": "middle-missing-patched/input_data_latin_hypercube_ts.csv",
+      "input/input_data_latin_hypercube.csv": "first-missing-patched/input_data_latin_hypercube.csv",
+      "input/setoptions.csv": "first-missing-patched/setoptions.csv"
+    },
+    "no-fluorescence": {
+      "input/setoptions.csv": "no-fluorescence/setoptions.csv",
+      "set_parameter_filenames.csv": "BSM/set_parameter_filenames.csv"
+    },
+    "no-monin-obukhov": {
+      "input/setoptions.csv": "low-light-stability-off/setoptions.csv",
+      "set_parameter_filenames.csv": "BSM/set_parameter_filenames.csv"
+    },
+    "no-planck": {
+      "input/setoptions.csv": "no-planck/setoptions.csv",
+      "set_parameter_filenames.csv": "BSM/set_parameter_filenames.csv"
+    },
+    "no-temperature-correction": {
+      "input/setoptions.csv": "no-temperature-correction/setoptions.csv",
+      "set_parameter_filenames.csv": "BSM/set_parameter_filenames.csv"
+    },
+    "no-xanthophyll": {
+      "input/setoptions.csv": "no-xanthophyll/setoptions.csv",
+      "set_parameter_filenames.csv": "BSM/set_parameter_filenames.csv"
+    },
+    "one": {
+      "input/input_data_latin_hypercube.csv": "one/input_data_latin_hypercube.csv",
+      "input/setoptions.csv": "C4-empirical/setoptions.csv"
+    },
+    "optipar-2017": {
+      "input/filenames.csv": "optipar-2017/filenames.csv",
+      "input/setoptions.csv": "C4-empirical/setoptions.csv",
+      "set_parameter_filenames.csv": "BSM/set_parameter_filenames.csv"
+    },
+    "soil-heat-0": {
+      "input/input_data_latin_hypercube.csv": "first-missing-patched/input_data_latin_hypercube.csv",
+      "input/setoptions.csv": "soil-heat-0/setoptions.csv"
+    },
+    "soil-heat-1": {
+      "input/input_data_latin_hypercube.csv": "first-missing-patched/input_data_latin_hypercube.csv",
+      "input/setoptions.csv": "soil-heat-1/setoptions.csv"
+    },
+    "soil-heat-3": {
+      "input/input_data_latin_hypercube.csv": "first-missing-patched/input_data_latin_hypercube.csv",
+      "input/setoptions.csv": "soil-heat-3/setoptions.csv"
+    },
+    "time-atmosphere-paths": {
+      "input/dataset for_verification/FLEX-S3_std.atm": "time-atmosphere-paths/FLEX-S3_std.atm",
+      "input/dataset for_verification/example_rad_file.csv": "time-atmosphere-paths/example_rad_file.csv",
+      "input/dataset for_verification/input_data_latin_hypercube_ts.csv": "time-atmosphere-paths/input_data_latin_hypercube_ts.csv",
+      "input/filenames.csv": "time-atmosphere-paths/filenames.csv",
+      "input/input_data_latin_hypercube.csv": "first-missing-patched/input_data_latin_hypercube.csv",
+      "input/setoptions.csv": "first-missing-patched/setoptions.csv"
+    },
+    "time-leap-humidity-pressure": {
+      "input/dataset for_verification/input_data_latin_hypercube_ts.csv": "time-leap-humidity-pressure/input_data_latin_hypercube_ts.csv",
+      "input/filenames.csv": "time-leap-humidity-pressure/filenames.csv",
+      "input/input_data_latin_hypercube.csv": "time-leap-humidity-pressure/input_data_latin_hypercube.csv",
+      "input/setoptions.csv": "first-missing-patched/setoptions.csv"
+    },
+    "timeseries": {
+      "input/setoptions.csv": "first-missing-patched/setoptions.csv"
+    },
+    "variable-soil-resistances": {
+      "input/setoptions.csv": "variable-soil-resistances/setoptions.csv",
+      "set_parameter_filenames.csv": "BSM/set_parameter_filenames.csv"
+    },
+    "vegetation-interpolation": {
+      "input/dataset for_verification/vegetation.csv": "vegetation-interpolation/vegetation.csv",
+      "input/filenames.csv": "vegetation-interpolation/filenames.csv",
+      "input/input_data_latin_hypercube.csv": "first-missing-patched/input_data_latin_hypercube.csv",
+      "input/setoptions.csv": "first-missing-patched/setoptions.csv"
+    },
+    "s4-base": {
+      "input/dataset for_verification/input_mSCOPE_timeseries.csv": "S4-layered-time-series/input_mSCOPE_timeseries.csv",
+      "input/filenames.csv": "S4-layered-time-series/filenames.csv",
+      "input/input_data_latin_hypercube.csv": "S4-short-layered-time-series/input_data_latin_hypercube.csv",
+      "input/setoptions.csv": "S4-layered-time-series/setoptions.csv"
+    },
+    "s4-long": {
+      "input/dataset for_verification/input_mSCOPE_timeseries.csv": "S4-layered-time-series/input_mSCOPE_timeseries.csv",
+      "input/filenames.csv": "S4-layered-time-series/filenames.csv",
+      "input/setoptions.csv": "S4-layered-time-series/setoptions.csv"
+    },
+    "s4-equal": {
+      "input/dataset for_verification/input_mSCOPE_timeseries.csv": "s4-equal/input_mSCOPE_timeseries.csv",
+      "input/filenames.csv": "S4-layered-time-series/filenames.csv",
+      "input/input_data_latin_hypercube.csv": "S4-short-layered-time-series/input_data_latin_hypercube.csv",
+      "input/setoptions.csv": "S4-layered-time-series/setoptions.csv"
+    },
+    "s4-perturbed": {
+      "input/dataset for_verification/input_mSCOPE_timeseries.csv": "s4-perturbed/input_mSCOPE_timeseries.csv",
+      "input/filenames.csv": "S4-layered-time-series/filenames.csv",
+      "input/input_data_latin_hypercube.csv": "S4-short-layered-time-series/input_data_latin_hypercube.csv",
+      "input/setoptions.csv": "S4-layered-time-series/setoptions.csv"
+    }
+  },
+  "matrix": {
+    "standard": {
+      "batch": "batch",
+      "timeseries": "timeseries"
+    },
+    "layered": {
+      "s4_layered_time_series": "s4-long",
+      "s4_short_layered_time_series": "s4-base",
+      "layered_batch": "layered-batch",
+      "layered_single": "layered-single",
+      "s4_equal": "s4-equal",
+      "s4_perturbed": "s4-perturbed"
+    },
+    "options": {
+      "soil_bsm": "BSM",
+      "c4_empirical": "C4-empirical",
+      "s1_fluorescence_2": "S1-fluorescence-2",
+      "s2_magnani_c3": "S2-Magnani-C3",
+      "s2_magnani_c4": "S2-Magnani-C4",
+      "s3_no_full_spectra": "S3-no-full-spectra",
+      "s5_vertical_profiles": "S5-vertical-profiles",
+      "cartesian_and_layer_threshold": "cartesian-and-layer-threshold",
+      "directional_brdf": "directional-BRDF",
+      "external_lidf": "external-LIDF",
+      "first_missing_patched": "first-missing-patched",
+      "detailed_leaf_angles": "lite-detailed",
+      "low_light_199": "low-light-199",
+      "low_light_200": "low-light-200",
+      "low_light_stability_off": "low-light-stability-off",
+      "middle_missing_patched": "middle-missing-patched",
+      "no_fluorescence": "no-fluorescence",
+      "no_monin_obukhov": "no-monin-obukhov",
+      "no_planck": "no-planck",
+      "no_temperature_correction": "no-temperature-correction",
+      "no_xanthophyll": "no-xanthophyll",
+      "single_sample": "one",
+      "optipar_2017": "optipar-2017",
+      "soil_heat_0": "soil-heat-0",
+      "soil_heat_1": "soil-heat-1",
+      "soil_heat_3": "soil-heat-3",
+      "time_atmosphere_paths": "time-atmosphere-paths",
+      "time_leap_humidity_pressure": "time-leap-humidity-pressure",
+      "variable_soil_resistances": "variable-soil-resistances",
+      "vegetation_interpolation": "vegetation-interpolation"
+    },
+    "spectrum": {
+      "lhs-spectrum": ""
+    },
+    "bsm": {
+      "lhs-bsm": ""
+    }
+  }
+}

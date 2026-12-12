@@ -1,4 +1,4 @@
-name: SCOPE soil net longwave paired experiment
+name: SCOPE soil longwave regression references
 
 on:
   workflow_dispatch:
@@ -9,7 +9,11 @@ permissions:
 jobs:
   matlab:
     runs-on: windows-2022
-    timeout-minutes: 25
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        block: [standard, layered, options, spectrum, bsm]
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -20,39 +24,26 @@ jobs:
           ref: 5ce7b76b2144fdf55fdf8e4cbe35218733c45bb9
           path: model
           persist-credentials: false
-      - name: Prepare isolated cases
-        shell: pwsh
-        run: ./scripts/prepare_probes.ps1
+      - name: Prepare input trees
+        run: python scripts/prepare.py ${{ matrix.block }}
       - uses: matlab-actions/setup-matlab@v3.2.0
         with:
           release: R2025b
-      - name: Probe official source
-        uses: matlab-actions/run-command@v3.4.0
+          products: Statistics_and_Machine_Learning_Toolbox
+      - uses: matlab-actions/run-command@v3.4.0
         with:
-          command: addpath(fullfile(pwd,'scripts')); run_scope_probes
+          command: addpath(fullfile(pwd,'scripts')); if strcmp('${{ matrix.block }}','standard'), thermal_reference; end; run_scope_probes
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
-          name: scope-soil-net-longwave
+          name: lw-${{ matrix.block }}
           path: |
-            run-context.txt
-            scripts/*.patch
-            cases/*/layer-*.csv
-            cases/*/source.sha256
-            cases/*/optical-*.bin
-            cases/*/ebal_diagnostics.csv
-            cases/*/input.sha256
+            reference/*.bin
+            cases/*/inventory.json
             cases/*/matlab.log
-            cases/*/input/setoptions.csv
-            cases/*/input/filenames.csv
+            cases/*/snapshot.mat
+            cases/*/layer-temperatures.csv
             cases/*/input/input_data_latin_hypercube.csv
-            cases/*/input/dataset for_verification/input_mSCOPE_timeseries.csv
-            cases/*/set_parameter_filenames.csv
-            cases/*/iterations.csv
-            cases/*/fixed.csv
-            cases/*/output/verification_run_*/binary64/**
-            cases/*/output/verification_run_*/fluxes.csv
-            cases/*/output/verification_run_*/radiation.csv
-            cases/*/output/verification_run_*/vegetation.csv
-            cases/*/output/verification_run_*/aPAR.csv
+            cases/*/input/setoptions.csv
+            cases/*/output/verification_run_*/**
           if-no-files-found: error

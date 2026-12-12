@@ -1,0 +1,6 @@
+diff --git a/src/IO/fill_output_with_nans.m b/src/IO/fill_output_with_nans.m
+--- a/src/IO/fill_output_with_nans.m
++++ b/src/IO/fill_output_with_nans.m
+@@ -12 +12 @@
+-        "A", "Ja", "ENPQ", "PNPQ", "fqe", "LST", "emis"};
++        "A", "Ja", "ENPQ", "PNPQ", "fqe", "LST", "emis", "GPP"};

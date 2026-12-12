@@ -1,0 +1,13 @@
+diff --git a/src/IO/bin_to_csv.m b/src/IO/bin_to_csv.m
+--- a/src/IO/bin_to_csv.m
++++ b/src/IO/bin_to_csv.m
+@@ -71,7 +71,6 @@
+ %% reflectance
+-write_output({'reflectance'}, {'pi*upwelling radiance/irradiance'}, ...
+-    fnames.r_file, n_col.r, ns, true)
+-
+ if options.save_spectral
++    write_output({'reflectance'}, {'pi*upwelling radiance/irradiance'}, ...
++        fnames.r_file, n_col.r, ns, true)
+     write_output({'rsd'}, {'directional-hemispherical reflectance factor'}, ...
+         fnames.rsd_file, n_col.rsd, ns, true)
