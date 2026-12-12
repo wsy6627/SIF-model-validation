@@ -1,6 +1,12 @@
-name: SCOPE roughness sublayer units 1a
+name: SCOPE roughness sublayer height integral 1b
 on:
   workflow_dispatch:
+    inputs:
+      branch_test:
+        description: Select the single roughness sublayer branch
+        required: true
+        type: choice
+        options: [unstable, stable]
 
 permissions:
   contents: read
@@ -13,7 +19,7 @@ jobs:
       fail-fast: false
       matrix:
         edition: [B, R]
-        block: [spectrum, bsm, series, options]
+        block: [spectrum, bsm, series, options1, options2, options3]
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -35,7 +41,7 @@ jobs:
           path: model
           persist-credentials: false
       - name: Generate pinned public cases
-        run: python -B scripts/aero_prepare.py ${{ matrix.edition }} ${{ matrix.block }}
+        run: python -B scripts/aero_prepare.py ${{ matrix.edition }} ${{ matrix.block }} ${{ inputs.branch_test }}
       - uses: matlab-actions/setup-matlab@v3.2.0
         with:
           release: R2025b
@@ -49,7 +55,7 @@ jobs:
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
-          name: aero-${{ matrix.edition }}-${{ matrix.block }}
+          name: height-${{ inputs.branch_test }}-${{ matrix.edition }}-${{ matrix.block }}
           path: evidence/
           if-no-files-found: error
           retention-days: 14

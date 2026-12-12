@@ -5,7 +5,8 @@ from collections import Counter
 sys.path.insert(0, str(P('recipes/scripts').resolve()))
 from prepare_stress_case import prepare
 
-edition, group=sys.argv[1:]
+edition, group, mode=sys.argv[1:]
+assert mode in ('unstable','stable')
 assert edition in ('B','R')
 model=P('model')
 cfg=json.loads(P('recipes/scripts/recipes.json').read_bytes())
@@ -42,11 +43,15 @@ if group=='series':
         tests.pop('s4_perturbed')
         tests.update(s4_layered_time_series='S4-layered-time-series',
                      s4_short_layered_time_series='S4-short-layered-time-series')
+elif group.startswith('options'):
+    tests=dict(list(matrix['options'].items())[int(group[-1])-1::3])
 else:
     tests=matrix[group]
-arms=['bare','before','unstable','stable','both']
+# Original and 1a with both branches serve as repeatability controls.
+# In 'single' the opposite branch stays original. In 'paired' it stays at 1a.
+arms=['before','both','single','paired']
 old=None
-writejson(out/'plan.json',dict(edition=edition,block=group,arms=arms,cases=tests))
+writejson(out/'plan.json',dict(edition=edition,block=group,mode=mode,arms=arms,cases=tests))
 for name,recipe in tests.items():
     tmp=P('cases')/name
     init=tmp/'bare'
@@ -89,7 +94,8 @@ for name,recipe in tests.items():
     caseout.mkdir()
     prior=inventory(init)
     writejson(caseout/'bare.json',prior)
-    for arm,cond in [('before',None),('unstable','unst'),('stable','st'),('both','unst || st')]:
+    for arm in arms:
+        cond=arm!='before'
         target=tmp/arm
         shutil.copytree(init,target)
         f=target/ebal
@@ -99,7 +105,19 @@ for name,recipe in tests.items():
         anchor='    CONT        = ( maxEBercu'
         put(f,unique(code,anchor,P('scripts/aero_trace.txt').read_text(encoding='utf8')+'\n'+anchor))
         if cond:
-            new='\n'.join(['if '+cond,'    rar = 1./(kappa*ustar).*((zr-h)/(zr-d) - phs_zr + phs_h);','else','    '+line,'end'])
+            units='    rar = 1./(kappa*ustar).*((zr-h)/(zr-d) - phs_zr + phs_h);'
+            if arm=='both':
+                lines=['if unst || st',units]
+            else:
+                # Endpoint integral over displacement-corrected heights, rationalized for unstable flow.
+                if mode=='unstable':
+                    lines=['if unst','    rar = 1./(kappa*ustar).*((zr-h)/(zr-d)).*(2./(sqrt(1-16*(zr-d)./L)+sqrt(1-16*(h-d)./L)));']
+                    other='st'
+                else:
+                    lines=['if st','    rar = 1./(kappa*ustar).*((zr-h)/(zr-d)).*(1+2.5*((zr-d)+(h-d))./L);']
+                    other='unst'
+                if arm=='paired':lines+=['elseif '+other,units]
+            new='\n'.join(lines+['else','    '+line,'end'])
             put(target/res,unique(text,line,new))
         now=inventory(target)
         assert set(prior)==set(now)
