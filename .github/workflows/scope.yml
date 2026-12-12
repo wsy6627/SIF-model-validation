@@ -1,4 +1,4 @@
-name: SCOPE hemispherical thermal spectral exitance
+name: SCOPE hemispherical spectrum regression references
 
 on:
   workflow_dispatch:
@@ -9,10 +9,16 @@ permissions:
 jobs:
   matlab:
     runs-on: windows-2022
-    timeout-minutes: 25
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v7.0.1
         with:
+          ref: fc058e428cb7351ba840e39d190745925b277a57
+          persist-credentials: false
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: abfbe2d3d9a90f546f4d2b91b476b4566752c718
+          path: hemi
           persist-credentials: false
       - uses: actions/checkout@v7.0.1
         with:
@@ -20,33 +26,34 @@ jobs:
           ref: 5ce7b76b2144fdf55fdf8e4cbe35218733c45bb9
           path: model
           persist-credentials: false
-      - name: Prepare isolated cases
+      - name: Prepare input trees
         shell: pwsh
-        run: ./scripts/prepare_probes.ps1
+        run: |
+          git apply --ignore-space-change --unidiff-zero --directory=model hemi/scripts/hemi-pi.patch
+          if ($LASTEXITCODE) { throw 'Hemisphere patch failed' }
+          python -c "import json,pathlib; p=pathlib.Path('scripts/recipes.json'); r=json.loads(p.read_bytes()); r['matrix']['options']={k:r['matrix']['options'][k] for k in ('no_planck','single_sample')}; p.write_bytes(json.dumps(r).encode())"
+          if ($LASTEXITCODE) { throw 'Recipe selection failed' }
+          python scripts/prepare.py options
+          if ($LASTEXITCODE) { throw 'Preparation failed' }
+          git apply --ignore-space-change --unidiff-zero --directory=model scripts/net-soil.patch
       - uses: matlab-actions/setup-matlab@v3.2.0
         with:
           release: R2025b
-      - name: Probe official source
-        uses: matlab-actions/run-command@v3.4.0
+          products: Statistics_and_Machine_Learning_Toolbox
+      - uses: matlab-actions/run-command@v3.4.0
         with:
-          command: addpath(fullfile(pwd,'scripts')); run_scope_probes
+          command: addpath(fullfile(pwd,'scripts')); thermal_reference; run_scope_probes
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
-          name: scope-hemi-pi
+          name: scope-hemi-pi-reference
           path: |
-            run-context.txt
-            scripts/*.patch
-            cases/*/source.sha256
-            cases/*/input.sha256
-            cases/*/input/setoptions.csv
-            cases/*/input/filenames.csv
+            reference/*.bin
+            cases/*/inventory.json
             cases/*/matlab.log
-            cases/*/fixed.bin
-            cases/*/trace.bin
+            cases/*/snapshot.mat
             cases/*/layer-temperatures.csv
-            cases/*/output/verification_run_*/binary64/**
-            cases/*/output/verification_run_*/Eout_spectrum.csv
-            cases/*/output/verification_run_*/radiation.csv
-            cases/*/output/verification_run_*/fluxes.csv
+            cases/*/input/input_data_latin_hypercube.csv
+            cases/*/input/setoptions.csv
+            cases/*/output/verification_run_*/**
           if-no-files-found: error
