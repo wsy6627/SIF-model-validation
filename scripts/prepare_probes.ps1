@@ -13,6 +13,7 @@ foreach ($name in $base) {
         foreach ($item in 'SCOPE.m','soltir_tp7.m','set_parameter_filenames.csv','src','input') {
             Copy-Item -LiteralPath "model/$item" -Destination $folder -Recurse
         }
+        Copy-Item -LiteralPath scripts/trace_layers.m,scripts/trace_temperatures.m -Destination "$folder/src/supporting"
         $options = Join-Path $folder 'input/setoptions.csv'
         $text = [IO.File]::ReadAllText($options).Replace('1,verify','0,verify').Replace('1,saveCSV','0,saveCSV')
         if ($name -ne 'uniform') {
