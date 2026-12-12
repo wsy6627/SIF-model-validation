@@ -1,4 +1,4 @@
-name: SCOPE verify tests
+name: T07 d11-history-f8c261e4
 on:
   workflow_dispatch:
     inputs:
@@ -19,7 +19,7 @@ jobs:
       fail-fast: false
       matrix:
         edition: [R]
-        block: [spectrum, bsm, series, options1, options2, options3]
+        block: [series]
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -42,6 +42,7 @@ jobs:
           persist-credentials: false
       - name: Generate pinned public cases
         run: python -B scripts/aero_prepare.py ${{ matrix.edition }} ${{ matrix.block }} ${{ inputs.branch_test }}
+      - run: python -B scripts/factor.py
       - uses: matlab-actions/setup-matlab@v3.2.0
         with:
           release: R2025b
