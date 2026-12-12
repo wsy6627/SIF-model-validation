@@ -9,3 +9,11 @@
     lwFid = fopen('iterations.csv','a');
     fprintf(lwFid,[repmat('%.17g,',1,numel(lwRecord)-1),'%.17g\n'],lwRecord);
     fclose(lwFid);
+
+    % Read-only soil interface and leaf budget, once per iteration.
+    bndC = aggregator(LAI,rad.Rnuct,rad.Rnhct,Fc,canopy,integr);
+    bndF = fopen('interface-iterations.bin','a','ieee-le');
+    fwrite(bndF,[k;counter;canopy.nlayers;LAI;rad.R_dd(end-1,end);rad.R_dd(end,end); ...
+                 rad.Emint(end-1);rad.Rnuct(end);rad.Rnhct(end);Tcu(end);Tch(end); ...
+                 bndC;rad.Eplut(end-1);leafbio.rho_thermal;leafbio.tau_thermal],'double');
+    fclose(bndF);

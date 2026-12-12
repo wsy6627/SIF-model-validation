@@ -1,0 +1,5 @@
+--- a/src/RTMs/RTMt_planck.m
++++ b/src/RTMs/RTMt_planck.m
+@@ -127 +127 @@
+-    Eplu(nl+1)    =   R_sd(nl).*Es_(nl)+R_dd(nl).*Emin(nl)+Hs;
++    Eplu(nl+1)    =   rs(i).*Emin(nl+1)+Hs;

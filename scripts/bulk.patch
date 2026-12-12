@@ -1,0 +1,5 @@
+--- a/src/RTMs/RTMt_sb.m
++++ b/src/RTMs/RTMt_sb.m
+@@ -120 +120 @@
+-Eplu(nl+1)      = R_sd(nl).*Es_(nl)+R_dd(nl).*Emin(nl)+Hs;
++Eplu(nl+1)      = rs.*Emin(nl+1)+Hs;

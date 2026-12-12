@@ -1,4 +1,4 @@
-name: SCOPE soil net longwave paired experiment
+name: SCOPE soil interface isolation
 
 on:
   workflow_dispatch:
@@ -8,6 +8,10 @@ permissions:
 
 jobs:
   matlab:
+    strategy:
+      fail-fast: false
+      matrix:
+        arm: [base, bulk, spectral, joint]
     runs-on: windows-2022
     timeout-minutes: 25
     steps:
@@ -22,7 +26,7 @@ jobs:
           persist-credentials: false
       - name: Prepare isolated cases
         shell: pwsh
-        run: ./scripts/prepare_probes.ps1
+        run: ./scripts/prepare_probes.ps1 ${{ matrix.arm }}
       - uses: matlab-actions/setup-matlab@v3.2.0
         with:
           release: R2025b
@@ -33,7 +37,7 @@ jobs:
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
-          name: scope-soil-net-longwave
+          name: boundary-${{ matrix.arm }}
           path: |
             run-context.txt
             scripts/*.patch
@@ -50,6 +54,11 @@ jobs:
             cases/*/set_parameter_filenames.csv
             cases/*/iterations.csv
             cases/*/fixed.csv
+            cases/*/fixed-spectral.bin
+            cases/*/boundary.bin
+            cases/*/interface-iterations.bin
+            cases/*/src/RTMs/RTMt_sb.m
+            cases/*/src/RTMs/RTMt_planck.m
             cases/*/output/verification_run_*/binary64/**
             cases/*/output/verification_run_*/fluxes.csv
             cases/*/output/verification_run_*/radiation.csv

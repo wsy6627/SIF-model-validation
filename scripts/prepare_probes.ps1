@@ -1,19 +1,19 @@
+param([Parameter(Mandatory)][ValidateSet('base','bulk','spectral','joint')][string]$variant)
 [Environment]::CurrentDirectory = (Get-Location).Path
 $ErrorActionPreference = 'Stop'
 $base = 'uniform','layered','black','r02','r10','history0','history1'
 git -C model rev-parse HEAD | Set-Content run-context.txt
-Get-FileHash -LiteralPath scripts/lite.patch,scripts/net-soil.patch,scripts/S4.patch,scripts/S6.patch,scripts/ebal-diagnostics.patch | ForEach-Object {
+Get-FileHash -LiteralPath scripts/bulk.patch,scripts/spectral.patch,scripts/lite.patch,scripts/net-soil.patch,scripts/S4.patch,scripts/S6.patch,scripts/ebal-diagnostics.patch | ForEach-Object {
     "$($_.Hash)  $(Split-Path -Leaf $_.Path)"
 } | Add-Content run-context.txt
 foreach ($name in $base) {
-  foreach ($variant in "before","after") {
     $label = "$name-$variant"
     $folder = Join-Path 'cases' $label
     New-Item -ItemType Directory -Path $folder | Out-Null
     foreach ($item in 'SCOPE.m','soltir_tp7.m','set_parameter_filenames.csv','src','input') {
         Copy-Item -LiteralPath "model/$item" -Destination $folder -Recurse
     }
-    Copy-Item -LiteralPath scripts/trace_layers.m,scripts/trace_temperatures.m -Destination "$folder/src/supporting"
+    Copy-Item -LiteralPath scripts/trace_boundary.m,scripts/trace_layers.m,scripts/trace_temperatures.m -Destination "$folder/src/supporting"
     $options = Join-Path $folder 'input/setoptions.csv'
     $text = [IO.File]::ReadAllText($options).Replace('1,verify','0,verify').Replace('1,saveCSV','0,saveCSV')
     if ($name -eq 'layered') {
@@ -41,13 +41,15 @@ foreach ($name in $base) {
         "$((Get-FileHash -LiteralPath $_.FullName).Hash)  $([IO.Path]::GetRelativePath((Resolve-Path $folder).Path,$_.FullName).Replace('\','/'))"
     } | Sort-Object
     [IO.File]::WriteAllLines($inputHashes,$rows)
-    foreach ($patch in @('S6.patch','ebal-diagnostics.patch','S4.patch','lite.patch')) {
+    foreach ($patch in @('S6.patch','ebal-diagnostics.patch','S4.patch','lite.patch','net-soil.patch')) {
         git apply --unidiff-zero --ignore-space-change --directory="cases/$label" -- "scripts/$patch"
         if ($LASTEXITCODE) { throw "$patch failed in $label" }
     }
-    if ($variant -eq 'after') {
-        git apply --unidiff-zero --ignore-space-change --directory="cases/$label" -- scripts/net-soil.patch
-        if ($LASTEXITCODE) { throw "Net soil patch failed in $label" }
+    foreach ($channel in 'bulk','spectral') {
+        if ($variant -eq 'joint' -or $variant -eq $channel) {
+            git apply --unidiff-zero --ignore-space-change --directory="cases/$label" -- "scripts/$channel.patch"
+            if ($LASTEXITCODE) { throw "Boundary patch failed in $label" }
+        }
     }
     $ebal = Join-Path $folder 'src/fluxes/ebal.m'
     $code = [IO.File]::ReadAllText($ebal)
@@ -59,7 +61,7 @@ foreach ($name in $base) {
     $text = [IO.File]::ReadAllText($driver)
     $anchors = [ordered]@{
         '        %% energy balance' = '        trace_layers(k,rad,gap,spectral,atmo,soil,leafopt,canopy,angles,constants,meteo,options);'
-        '    %% write output' = '    trace_temperatures(k,thermal);'
+        '    %% write output' = '    trace_temperatures(k,thermal); trace_boundary(k,rad,spectral,canopy,soil);'
     }
     foreach ($anchor in $anchors.Keys) {
         $line = [regex]('(?m)^'+[regex]::Escape($anchor)+'(?=[ \t]*\r?$)')
@@ -72,8 +74,4 @@ foreach ($name in $base) {
     $sources | ForEach-Object {
         "$((Get-FileHash -LiteralPath $_.FullName).Hash)  $([IO.Path]::GetRelativePath((Resolve-Path $folder).Path,$_.FullName).Replace('\','/'))"
     } | Sort-Object | Set-Content "$folder/source.sha256"
-  }
-    if (Compare-Object (Get-Content "cases/$name-before/input.sha256") (Get-Content "cases/$name-after/input.sha256")) { throw 'Different inputs' }
-    $diff = Compare-Object (Get-Content "cases/$name-before/source.sha256") (Get-Content "cases/$name-after/source.sha256")
-    if ($diff.Count -ne 2 -or ($diff.InputObject -notmatch '  src/RTMs/RTMt_sb\.m$')) { throw 'Unexpected source changes' }
 }
