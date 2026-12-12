@@ -1,4 +1,4 @@
-name: SCOPE lite layer absorption comparison
+name: SCOPE revised lite reference cases
 
 on:
   workflow_dispatch:
@@ -33,7 +33,7 @@ jobs:
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
-          name: scope-lite-layer-absorption
+          name: scope-lite-reference
           path: |
             run-context.txt
             scripts/*.patch
@@ -48,6 +48,6 @@ jobs:
             cases/*/input/input_data_latin_hypercube.csv
             cases/*/input/dataset for_verification/input_mSCOPE_timeseries.csv
             cases/*/set_parameter_filenames.csv
-            cases/*/output/verification_run_*/binary64/*.bin
-            cases/*/output/verification_run_*/wl*.txt
+            cases/*/input/input_data_default.csv
+            cases/*/output/verification_run_*/**
           if-no-files-found: error

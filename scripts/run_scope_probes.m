@@ -14,9 +14,10 @@ end
 
 function execute_scope
 SCOPE;
-assert(telmax == 30);
+assert(ismember(telmax,[1,2,30]));
 binaryDir = fullfile(Output_dir,'binary64');
 mkdir(binaryDir);
 copyfile(fullfile(Output_dir,'*.bin'),binaryDir);
 assert(numel(dir(fullfile(binaryDir,'*.bin'))) == 23);
+bin_to_csv(fnames,V,vmax,n_col,telmax,options);
 end
