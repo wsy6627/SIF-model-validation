@@ -1,23 +1,24 @@
-name: SCOPE combined soil boundary regression references
-
+name: SCOPE 08 paired viewing directions
 on:
   workflow_dispatch:
-
 permissions:
   contents: read
-
 jobs:
-  matlab:
+  angles:
     runs-on: windows-2022
-    timeout-minutes: 40
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        block: [standard, layered, options, spectrum, bsm]
+        block: [short, native, history]
     steps:
       - uses: actions/checkout@v7.0.1
         with:
+          persist-credentials: false
+      - uses: actions/checkout@v7.0.1
+        with:
           ref: fc058e428cb7351ba840e39d190745925b277a57
+          path: recipe
           persist-credentials: false
       - uses: actions/checkout@v7.0.1
         with:
@@ -26,41 +27,37 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v7.0.1
         with:
-          ref: 2b154aa35614618a9db5604c56555bb12c70a933
-          path: boundary
-          persist-credentials: false
-      - uses: actions/checkout@v7.0.1
-        with:
           repository: Christiaanvandertol/SCOPE
           ref: 5ce7b76b2144fdf55fdf8e4cbe35218733c45bb9
-          path: model
+          path: recipe/model
           persist-credentials: false
-      - name: Prepare input trees
+      - name: Rebuild accepted inputs and prepare matched pairs
         shell: pwsh
         run: |
-          foreach ($p in 'hemi/scripts/hemi-pi.patch','boundary/scripts/bulk.patch','boundary/scripts/spectral.patch') {
+          Push-Location recipe
+          foreach ($p in '../hemi/scripts/hemi-pi.patch','../scripts/bulk.patch','../scripts/spectral.patch') {
               git apply --ignore-space-change --unidiff-zero --directory=model $p
               if ($LASTEXITCODE) { throw $p }
           }
-          python scripts/prepare.py ${{ matrix.block }}
+          python -B scripts/prepare.py options
+          if ($LASTEXITCODE) { throw 'input preparation failed' }
+          Pop-Location
+          python -B scripts/direction_cases.py ${{ matrix.block }}
       - uses: matlab-actions/setup-matlab@v3.2.0
         with:
           release: R2025b
           products: Statistics_and_Machine_Learning_Toolbox
       - uses: matlab-actions/run-command@v3.4.0
         with:
-          command: addpath(fullfile(pwd,'scripts')); if strcmp('${{ matrix.block }}','standard'), thermal_reference; end; run_scope_probes
+          command: addpath(fullfile(pwd,'scripts')); direction_pairs
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
-          name: boundary-${{ matrix.block }}
+          name: directions-${{ matrix.block }}
           path: |
-            reference/*.bin
-            cases/*/inventory.json
-            cases/*/matlab.log
-            cases/*/snapshot.mat
-            cases/*/layer-temperatures.csv
-            cases/*/input/input_data_latin_hypercube.csv
-            cases/*/input/setoptions.csv
-            cases/*/output/verification_run_*/**
+            pairs/*/run.json
+            pairs/*/matlab.log
+            pairs/*/primary/**
+            pairs/*/audit/**
           if-no-files-found: error
+          compression-level: 3
