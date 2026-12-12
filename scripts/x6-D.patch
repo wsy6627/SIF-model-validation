@@ -1,0 +1,17 @@
+--- a/src/RTMs/RTMz.m
++++ b/src/RTMs/RTMz.m
+@@ -116 +116 @@
+-    etau = repmat(Kn2Cx(Knu),1,13,36);
++    etau = repmat(Kn2Cx(Knu(:)).',nlori,1);
+@@ -118,2 +118 @@
+-    etau           = permute(Kn2Cx(Knu),[3 1 2]);    % make dimensions [nl,nlinc,nlazi]
+-    etau           = reshape(etau,nl,468);    % expand orientations in a vector >> [nl,nlori]
++    etau = reshape(Kn2Cx(Knu),nlori,nl);
+@@ -121 +120 @@
+-etau_lidf = bsxfun(@times,reshape(etau,nlori,nl),repmat(lidf*laz,36,1));     %[nlori,nl]
++etau_lidf = bsxfun(@times,etau,repmat(lidf*laz,36,1));     %[nlori,nl]
+@@ -195,2 +194,2 @@
+-rad.rso(iwlfi)          = rad.rso(iwlfi) + LoF_(:,1)./(rad.Esun_(iwlfi));
+-rad.rdo(iwlfi)          = rad.rdo(iwlfi) + LoF_(:,2)./(rad.Esky_(iwlfi));
++rad.rso(iwlfi)          = rad.rso(iwlfi) + pi*LoF_(:,1)./(rad.Esun_(iwlfi));
++rad.rdo(iwlfi)          = rad.rdo(iwlfi) + pi*LoF_(:,2)./(rad.Esky_(iwlfi));

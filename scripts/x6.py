@@ -27,13 +27,13 @@ for name,h in cases.items():
     check=inv(source)
     assert check==json.loads((source/'inventory.json').read_bytes())
     assert sha(json.dumps(check,sort_keys=True).encode())==h,name
-    for arm in 'ABC':
+    for arm in 'ABCD':
         p=Path('paired')/(arm+'_'+name)
         shutil.copytree(source,p)
         if arm!='A':
             subprocess.run(['git','apply','--ignore-space-change','--unidiff-zero','--directory='+p.as_posix(),str(here/('x6-'+arm+'.patch'))],check=True)
         z=p/'src/RTMs/RTMz.m'
-        assert inv(p)['src/RTMs/RTMz.m']==dict(A='f0a4f5879755b0c1ac205e6ca6aa5b202c85023f370617a4ac163bd5710da804',B='2402da382e4d1dc5fdaf1c3e6f578c0982be071053b6bbb49ae42951dd21501b',C='5079bd6283db4445d979d34e2b193cfe92027dcaf3232faf32288b6f97cf6696')[arm]
+        assert inv(p)['src/RTMs/RTMz.m']==dict(A='f0a4f5879755b0c1ac205e6ca6aa5b202c85023f370617a4ac163bd5710da804',B='2402da382e4d1dc5fdaf1c3e6f578c0982be071053b6bbb49ae42951dd21501b',C='5079bd6283db4445d979d34e2b193cfe92027dcaf3232faf32288b6f97cf6696',D='fc54d8db72854bf8bb99e7ad97bf43d9ad5d1872f39e3d5a76d471802f7e8470')[arm]
         for f in here.glob('x6_*.m'):
             shutil.copyfile(f,p/'src/supporting'/f.name)
         main=p/'SCOPE.m'
