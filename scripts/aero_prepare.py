@@ -6,7 +6,7 @@ sys.path.insert(0, str(P('recipes/scripts').resolve()))
 from prepare_stress_case import prepare
 
 edition, group, mode=sys.argv[1:]
-assert mode=='exchange'
+assert mode=='verify'
 assert edition in ('B','R')
 model=P('model')
 cfg=json.loads(P('recipes/scripts/recipes.json').read_bytes())
@@ -47,7 +47,7 @@ elif group.startswith('options'):
     tests=dict(list(matrix['options'].items())[int(group[-1])-1::3])
 else:
     tests=matrix[group]
-arms=['combo','sim','wet','back','scale','uneven','plus','minus'] if group=='series' else ['combo','sim','wet','back','scale','uneven']
+arms=['slope','mixing','final']
 old=None
 writejson(out/'plan.json',dict(edition=edition,block=group,mode=mode,arms=arms,cases=tests))
 for name,recipe in tests.items():
@@ -171,9 +171,9 @@ while CONT ''')
     if ~CONT""")
             c=unique(c,'if counter==10, Wc = 0.8;  end','Wc=1;')
             c=unique(c,'if counter==20; Wc = 0.6;  end','')
-            if arm in ('leaf','combo','sim','wet','back','scale','uneven','plus','minus'):c=c.replace('4*leafbio.emis*sigmaSB*','8*leafbio.emis*sigmaSB*')
-            if arm in ('soil','combo','sim','wet','back','scale','uneven','plus','minus'):c=unique(c,'dG = 4*','dG = -4*')
-            if arm in ('lambda','combo','sim','wet','back','scale','uneven','plus','minus'):
+            if arm in ('leaf','combo','sim','wet','back','scale','uneven','plus','minus','slope','mixing','final'):c=c.replace('4*leafbio.emis*sigmaSB*','8*leafbio.emis*sigmaSB*')
+            if arm in ('soil','combo','sim','wet','back','scale','uneven','plus','minus','slope','mixing','final'):c=unique(c,'dG = 4*','dG = -4*')
+            if arm in ('lambda','combo','sim','wet','back','scale','uneven','plus','minus','slope','mixing','final'):
                 c=unique(c,'    Tch         = Tch +',"""    sh=sh-2361*lEch.*(rac+bch.rcw)./(rhoa*e_to_q*lambdah.^2);
     su=su-2361*lEcu.*(rac+bcu.rcw)./(rhoa*e_to_q*lambdau.^2);
     ss=ss-2361*lEs.*(ras+rss)./(rhoa*e_to_q*lambdas.^2);
@@ -214,7 +214,7 @@ while CONT ''')
     end
     if ~CONT""")
             c=unique(c,'size(histG,2)>5','size(histG,2)>10')
-            if arm in ('back','scale','uneven','plus','minus'):
+            if arm in ('back','scale','uneven','plus','minus','slope','mixing','final'):
                 c=unique(c,'histG=[]; histX=[];', 'lastMerit=Inf; histG=[]; histX=[];')
                 c=unique(c,'    trial=base;\n',"""    if norm(delta)>2*lastMerit
         trial=fallback;histG=[];histX=[];lastMerit=Inf;
@@ -224,7 +224,7 @@ while CONT ''')
                 c=unique(c,'    Tch=reshape(trial', '    end\n    Tch=reshape(trial')
             if arm=='scale':
                 c=unique(c,'wz=sqrt(nlm);','wz=4*sqrt(nlm);')
-            if arm in ('uneven','plus','minus'):
+            if arm in ('uneven','plus','minus','slope','mixing','final'):
                 c=unique(c,'    Tsold   = soil.Tsold;',"""    Tsold   = soil.Tsold;
     if ~isfield(soil,'durations'), soil.durations=1800*ones(11,1); end""")
                 c=unique(c,'        G = GAM/sqrt(pi) * 2* sum(([Ts\'; Tsold(1:end-1,:)] - Tsold)/Deltat .* (sqrt(x) - sqrt(x-Deltat)));',"""        dt=[Deltat;soil.durations];
@@ -234,6 +234,17 @@ while CONT ''')
                 c=unique(c,'    soil.Tsold = Tsold;', '    soil.Tsold = Tsold;\n    soil.durations=dt(1:end-1);')
                 if arm in ['plus','minus']:
                     c=unique(c,'    Tsold   = soil.Tsold;', '    Tsold   = soil.Tsold;\n    if k==13, Tsold(4,1)=Tsold(4,1)'+('+' if arm=='plus' else '-')+'0.01; soil.Tsold=Tsold; end')
+        c=unique(c,'es*2.3026*7.5','es*log(10)*7.5')
+        c=unique(c,'    stateIn=[','''    if options.Fluorescence_model~=1 && all(leafbio.BallBerry0>0)
+        ech=ea+0*Tch;ecu=ea+0*Tcu;Cch=Ca+0*Tch;Ccu=Ca+0*Tcu;
+        meteo_h.eb=ech;meteo_u.eb=ecu;meteo_h.Cs=Cch;meteo_u.Cs=Ccu;
+    end
+    stateIn=[''')
+        if arm in ('mixing','final'):
+            c=unique(c,'base=stateIn+0.5*delta;','base=stateIn+0.85*delta;')
+            c=unique(c,'fallback=base;', 'fallback=stateIn+0.5*delta;')
+        if arm=='final':
+            c=unique(c,'>8*norm(delta)','>max(1,8*norm(delta))')
         put(f,c)
         now=inventory(target)
         assert set(prior)==set(now)

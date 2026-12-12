@@ -1,4 +1,4 @@
-name: SCOPE exchange tests
+name: SCOPE verify tests
 on:
   workflow_dispatch:
     inputs:
@@ -6,7 +6,7 @@ on:
         description: Experiment
         required: true
         type: choice
-        options: [exchange]
+        options: [verify]
 
 permissions:
   contents: read
