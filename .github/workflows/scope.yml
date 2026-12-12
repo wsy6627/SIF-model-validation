@@ -1,4 +1,4 @@
-name: SCOPE S4 dry matter mapping comparison
+name: SCOPE lite layer absorption comparison
 
 on:
   workflow_dispatch:
@@ -33,20 +33,21 @@ jobs:
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
-          name: scope-S4-comparison
+          name: scope-lite-layer-absorption
           path: |
             run-context.txt
             scripts/*.patch
-            cases/*/s4-*
+            cases/*/layer-*.csv
+            cases/*/source.sha256
+            cases/*/optical-*.bin
             cases/*/ebal_diagnostics.csv
             cases/*/input.sha256
             cases/*/matlab.log
-            cases/*/result.json
-            cases/*/snapshot.mat
             cases/*/input/setoptions.csv
             cases/*/input/filenames.csv
             cases/*/input/input_data_latin_hypercube.csv
             cases/*/input/dataset for_verification/input_mSCOPE_timeseries.csv
             cases/*/set_parameter_filenames.csv
-            cases/*/output/verification_run_*/**
+            cases/*/output/verification_run_*/binary64/*.bin
+            cases/*/output/verification_run_*/wl*.txt
           if-no-files-found: error
