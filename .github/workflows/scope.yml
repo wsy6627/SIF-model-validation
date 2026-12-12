@@ -1,4 +1,4 @@
-name: SCOPE P09 isolated layer allocation
+name: SCOPE P09 coupled refinement controls
 
 on:
   workflow_dispatch:
@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        block: [alignment, resolution]
+        block: [s4, thin, strong, twins]
     steps:
       - uses: actions/checkout@v7.0.1
         with:

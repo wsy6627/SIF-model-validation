@@ -8,13 +8,14 @@ here=Path('grid09')
 inv=json.loads((base/'inventory.json').read_bytes())
 assert len(inv)==120 and sha(json.dumps(inv,sort_keys=True).encode())=='42baf5e096d408ebfdb34f0fe1cf616b8ddc6bdd827ada6ac66310904f9a359a'
 assert all(sha(norm(base/f))==h for f,h in inv.items())
-groups={'alignment':['A','Q','reverse','uniform'],'resolution':['s4','thin','fraction','zero']}
-rules={'A':'legacy exclusive snapped floor center mix','Q':'legacy center','reverse':'legacy center',
-'uniform':'legacy center mix','s4':'legacy exclusive snapped floor center mix',
-'thin':'legacy floor center mix','fraction':'legacy floor center mix','zero':'legacy center mix'}
-for case in groups[sys.argv[1]]:
-    for rule in rules[case].split():
-        d=Path('pairs')/(case+'_'+rule)
+case=sys.argv[1]
+assert case in ('s4','thin','strong','twins')
+factor=6 if case=='s4' else 5
+for tag,mult in [('native',1),('refine',factor),('double',2*factor)]:
+    for mode in ['mix','center','legacy']+(['target'] if mult>1 else []):
+        rule='mix' if mode=='target' else mode
+        repeat=1 if mode=='target' else mult
+        d=Path('pairs')/f'{case}_{tag}_{mode}'
         shutil.copytree(base,d)
         (d/'inventory.json').unlink()
         if case!='s4':
@@ -41,9 +42,12 @@ for case in groups[sys.argv[1]]:
         anchor='    trace_temperatures(k,thermal);'
         for key in (first,second,anchor,'        %% energy balance'):
             assert text.count(key)==1,key
+        layers='    nl              = canopy.nlayers;'
+        assert text.count(layers)==1
+        text=text.replace(layers,f'    canopy.nlayers=canopy.nlayers*{mult};\n'+layers)
         text=text.replace(first,f"""
         rule09='{rule}';
-        mly=profile09(mly,'{case}');
+        mly=profile09(mly,'{case}');\n        mly.repeat09={repeat}; mly.mult09={mult}; mly.rule09=rule09;
         [leafopt,audit09]=fluspect_mSCOPE(mly,spectral,leafbio,optipar, nl, rule09);""")
         text=text.replace(second,"            [leafoptZ,auditZ09]=fluspect_mSCOPE(mly,spectral,leafbio,optipar, nl, rule09);")
         text=text.replace('        %% energy balance','        pre09=rad.refl;\n        %% energy balance')

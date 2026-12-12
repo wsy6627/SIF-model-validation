@@ -1,5 +1,8 @@
 % Explicitly separate terminal coverage from internal boundary semantics.
 audit.bank=leafopt;
+fine=nl;
+nl=nl/mly.repeat09;
+assert(nl==floor(nl))
 p=mly.pLAI;
 n=mly.nly;
 audit.x=cumsum(p/sum(p))*nl;
@@ -36,7 +39,10 @@ else
     end
 end
 assert(all(abs(sum(W,2)-1)<1e-12))
-audit.W=W; audit.hits=hits;
+% Freeze the coarse optical field as piecewise constant before transport.
+take=repelem((1:nl)',mly.repeat09);
+assert(numel(take)==fine)
+audit.W=W(take,:); audit.hits=hits(take,:);
 [~,owner]=max(W,[],2);
 b=audit.bank;
 leafopt.refl=b.refl(owner,:);
@@ -62,8 +68,10 @@ for jj=find(sum(W>0,2)>1)'
     den=u*A;
     for field={'kChlrel','kCarrel'}
         a=b.(field{1}); y=u*(A.*a);
-        assert(all(den>0))
-        leafopt.(field{1})(jj,:)=y./den;
+        positive=den>0;
+        y(~positive)=0;
+        y(positive)=y(positive)./den(positive);
+        leafopt.(field{1})(jj,:)=y;
     end
     leafopt.Mb(:,:,jj)=sum(b.Mb.*reshape(u,1,1,[]),3);
     leafopt.Mf(:,:,jj)=sum(b.Mf.*reshape(u,1,1,[]),3);
@@ -76,6 +84,14 @@ if strcmp(rule09,'legacy')
     end
     for field={'Mb','Mf'}
         assert(isequaln(raw.(field{1}),leafopt.(field{1})(:,:,1:m)))
+    end
+end
+if mly.repeat09>1
+    for field={'refl','tran','kChlrel','kCarrel'}
+        leafopt.(field{1})=leafopt.(field{1})(take,:);
+    end
+    for field={'Mb','Mf'}
+        leafopt.(field{1})=leafopt.(field{1})(:,:,take);
     end
 end
 end

@@ -2,7 +2,11 @@ function capture09(k,mly,c,s,a,z,o,t,pre,r,g,m,C,u,h,f,R,it,opt)
 assert(opt.lite && opt.MoninObukhov && opt.soil_heat_method==2)
 assert(isequal(a.W,z.W))
 q.k=k; q.L=c.LAI; q.n=c.nlayers; q.mly=mly; q.rin=m.Rin; q.ustar=m.ustar;
-q.a=a; q.z=z;
+if mly.mult09==1 && strcmp(mly.rule09,'mix')
+    q.a=a; q.z=z;
+else
+    q.a=rmfield(a,'bank'); q.z=rmfield(z,'bank');
+end
 % Consecutive identical rows are stored once. Verify lossless reconstruction.
 n=q.n;
 F=[o.refl(:,s.IwlP),o.tran(:,s.IwlP),o.kChlrel,o.kCarrel,...
