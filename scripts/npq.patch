@@ -1,0 +1,9 @@
+--- a/src/fluxes/biochemical.m
++++ b/src/fluxes/biochemical.m
+@@ -349,5 +349,5 @@
+ biochem_out.Ft_Fo   = fs ./ fo;  % parameters used for curve fitting
+ biochem_out.qQ      = qQ;
+-biochem_out.Phi_N   = Kn./(Kn +Kp+Kf+Kd);
++biochem_out.Phi_N   = Kn./(Kn +Kpa+Kf+Kd);
+ return;
+ 

@@ -1,4 +1,4 @@
-name: SCOPE RTMz A B C D and joint regression references
+name: SCOPE NPQ full regression following RTMz
 
 on:
   workflow_dispatch:
@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        block: [standard, layered, options, spectrum, bsm, paired]
+        block: [standard, layered, options, spectrum, bsm]
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -40,6 +40,12 @@ jobs:
           ref: ${{ github.sha }}
           path: x6
           persist-credentials: false
+      - uses: actions/checkout@v7.0.1
+        if: matrix.block == 'standard'
+        with:
+          ref: 96278191ca821b767eda7939c6a9696d2f662025
+          path: fixtures
+          persist-credentials: false
       - name: Prepare input trees
         shell: pwsh
         run: |
@@ -47,17 +53,16 @@ jobs:
               git apply --ignore-space-change --unidiff-zero --directory=model $p
               if ($LASTEXITCODE) { throw $p }
           }
-          if ('${{ matrix.block }}' -eq 'paired') {
-              python x6/scripts/x6.py
-          } else {
-              git apply --ignore-space-change --unidiff-zero --directory=model x6/scripts/x6-D.patch
-              if ($LASTEXITCODE) { throw 'RTMz' }
-              python scripts/prepare.py ${{ matrix.block }}
-              if ($LASTEXITCODE) { throw 'prepare' }
-              if ('${{ matrix.block }}' -eq 'standard') {
-                  git apply --ignore-space-change --unidiff-zero --directory=model scripts/lite.patch
-                  if ($LASTEXITCODE) { throw 'lite' }
-              }
+          git apply --ignore-space-change --unidiff-zero --directory=model x6/scripts/x6-D.patch
+          if ($LASTEXITCODE) { throw 'RTMz' }
+          git apply --ignore-space-change --unidiff-zero --directory=model x6/scripts/npq.patch
+          if ($LASTEXITCODE) { throw 'Phi_N' }
+          python scripts/prepare.py ${{ matrix.block }}
+          if ($LASTEXITCODE) { throw 'prepare' }
+          if ('${{ matrix.block }}' -eq 'standard') {
+              git apply --ignore-space-change --unidiff-zero --directory=model scripts/lite.patch
+              if ($LASTEXITCODE) { throw 'lite' }
+              Copy-Item -LiteralPath fixtures/scripts/S10.patch -Destination scripts/S10.patch
           }
       - uses: matlab-actions/setup-matlab@v3.2.0
         with:
@@ -65,20 +70,19 @@ jobs:
           products: Statistics_and_Machine_Learning_Toolbox
       - uses: matlab-actions/run-command@v3.4.0
         with:
-          command: addpath(fullfile(pwd,'scripts'),fullfile(pwd,'x6','scripts')); if strcmp('${{ matrix.block }}','paired'), run_xanthophyll; else, if strcmp('${{ matrix.block }}','standard'), thermal_reference; canopy_reference; end; run_scope_probes; end
+          command: addpath(fullfile(pwd,'scripts'),fullfile(pwd,'x6','scripts')); if strcmp('${{ matrix.block }}','standard'), thermal_reference; canopy_reference; end; run_scope_probes
+      - uses: matlab-actions/run-command@v3.4.0
+        if: matrix.block == 'standard'
+        with:
+          command: addpath(fullfile(pwd,'fixtures','scripts')); biochemical_reference; c4_reference
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
-          name: x6-${{ matrix.block }}
+          name: npq5-${{ matrix.block }}
           path: |
-            paired/*/inventory.json
-            paired/*/run-inventory.json
-            paired/*/matlab.log
-            paired/*/view-*.mat
-            paired/*/state-*.mat
-            paired/*/layer-temperatures.csv
-            paired/*/output/verification_run_*/**
             reference/*.bin
+            reference/c4_temp_off.txt
+            reference/S10.patch
             cases/*/inventory.json
             cases/*/matlab.log
             cases/*/snapshot.mat
