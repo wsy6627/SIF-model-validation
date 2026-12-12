@@ -1,4 +1,4 @@
-name: SCOPE soil interface isolation
+name: SCOPE combined soil boundary regression references
 
 on:
   workflow_dispatch:
@@ -9,10 +9,25 @@ permissions:
 jobs:
   matlab:
     runs-on: windows-2022
-    timeout-minutes: 25
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        block: [standard, layered, options, spectrum, bsm]
     steps:
       - uses: actions/checkout@v7.0.1
         with:
+          ref: fc058e428cb7351ba840e39d190745925b277a57
+          persist-credentials: false
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: 1592010b5e780ea87b6754669c7fc4823440eaf4
+          path: hemi
+          persist-credentials: false
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: 2b154aa35614618a9db5604c56555bb12c70a933
+          path: boundary
           persist-credentials: false
       - uses: actions/checkout@v7.0.1
         with:
@@ -20,43 +35,32 @@ jobs:
           ref: 5ce7b76b2144fdf55fdf8e4cbe35218733c45bb9
           path: model
           persist-credentials: false
-      - name: Prepare isolated cases
+      - name: Prepare input trees
         shell: pwsh
         run: |
-          ./scripts/prepare_probes.ps1 base
-          ./scripts/prepare_probes.ps1 spectral
+          foreach ($p in 'hemi/scripts/hemi-pi.patch','boundary/scripts/bulk.patch','boundary/scripts/spectral.patch') {
+              git apply --ignore-space-change --unidiff-zero --directory=model $p
+              if ($LASTEXITCODE) { throw $p }
+          }
+          python scripts/prepare.py ${{ matrix.block }}
       - uses: matlab-actions/setup-matlab@v3.2.0
         with:
           release: R2025b
-      - name: Probe official source
-        uses: matlab-actions/run-command@v3.4.0
+          products: Statistics_and_Machine_Learning_Toolbox
+      - uses: matlab-actions/run-command@v3.4.0
         with:
-          command: addpath(fullfile(pwd,'scripts')); run_scope_probes
-      - name: Hash raw outputs on the common runner
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $lines = foreach ($case in Get-ChildItem cases -Directory) {
-              $files = @(Get-ChildItem "$($case.FullName)/output/verification_run_*/binary64/*.bin" -File)
-              if ($files.Count -ne 23) {throw $case.Name}
-              foreach ($f in 'iterations.csv','interface-iterations.bin','layer-absorption.csv','layer-temperatures.csv','optical-reflectance.bin','source.sha256','input.sha256') {
-                  $files += Get-Item -LiteralPath (Join-Path $case.FullName $f)
-              }
-              foreach ($f in $files) {
-                  "$((Get-FileHash -LiteralPath $f.FullName).Hash)  $($case.Name)/$($f.Name)"
-              }
-          }
-          $lines | Sort-Object | Set-Content products.sha256
-          if ($lines.Count -ne 420) {throw 'Incomplete comparison'}
+          command: addpath(fullfile(pwd,'scripts')); if strcmp('${{ matrix.block }}','standard'), thermal_reference; end; run_scope_probes
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
-          name: boundary-control
+          name: boundary-${{ matrix.block }}
           path: |
-            run-context.txt
-            products.sha256
-            cases/*/boundary.bin
+            reference/*.bin
+            cases/*/inventory.json
             cases/*/matlab.log
-            cases/*/source.sha256
-            cases/*/input.sha256
+            cases/*/snapshot.mat
+            cases/*/layer-temperatures.csv
+            cases/*/input/input_data_latin_hypercube.csv
+            cases/*/input/setoptions.csv
+            cases/*/output/verification_run_*/**
           if-no-files-found: error
