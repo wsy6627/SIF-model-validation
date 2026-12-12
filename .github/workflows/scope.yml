@@ -8,10 +8,6 @@ permissions:
 
 jobs:
   matlab:
-    strategy:
-      fail-fast: false
-      matrix:
-        arm: [base, bulk, spectral, joint]
     runs-on: windows-2022
     timeout-minutes: 25
     steps:
@@ -26,7 +22,9 @@ jobs:
           persist-credentials: false
       - name: Prepare isolated cases
         shell: pwsh
-        run: ./scripts/prepare_probes.ps1 ${{ matrix.arm }}
+        run: |
+          ./scripts/prepare_probes.ps1 base
+          ./scripts/prepare_probes.ps1 spectral
       - uses: matlab-actions/setup-matlab@v3.2.0
         with:
           release: R2025b
@@ -34,34 +32,31 @@ jobs:
         uses: matlab-actions/run-command@v3.4.0
         with:
           command: addpath(fullfile(pwd,'scripts')); run_scope_probes
+      - name: Hash raw outputs on the common runner
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $lines = foreach ($case in Get-ChildItem cases -Directory) {
+              $files = @(Get-ChildItem "$($case.FullName)/output/verification_run_*/binary64/*.bin" -File)
+              if ($files.Count -ne 23) {throw $case.Name}
+              foreach ($f in 'iterations.csv','interface-iterations.bin','layer-absorption.csv','layer-temperatures.csv','optical-reflectance.bin','source.sha256','input.sha256') {
+                  $files += Get-Item -LiteralPath (Join-Path $case.FullName $f)
+              }
+              foreach ($f in $files) {
+                  "$((Get-FileHash -LiteralPath $f.FullName).Hash)  $($case.Name)/$($f.Name)"
+              }
+          }
+          $lines | Sort-Object | Set-Content products.sha256
+          if ($lines.Count -ne 420) {throw 'Incomplete comparison'}
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
-          name: boundary-${{ matrix.arm }}
+          name: boundary-control
           path: |
             run-context.txt
-            scripts/*.patch
-            cases/*/layer-*.csv
-            cases/*/source.sha256
-            cases/*/optical-*.bin
-            cases/*/ebal_diagnostics.csv
-            cases/*/input.sha256
-            cases/*/matlab.log
-            cases/*/input/setoptions.csv
-            cases/*/input/filenames.csv
-            cases/*/input/input_data_latin_hypercube.csv
-            cases/*/input/dataset for_verification/input_mSCOPE_timeseries.csv
-            cases/*/set_parameter_filenames.csv
-            cases/*/iterations.csv
-            cases/*/fixed.csv
-            cases/*/fixed-spectral.bin
+            products.sha256
             cases/*/boundary.bin
-            cases/*/interface-iterations.bin
-            cases/*/src/RTMs/RTMt_sb.m
-            cases/*/src/RTMs/RTMt_planck.m
-            cases/*/output/verification_run_*/binary64/**
-            cases/*/output/verification_run_*/fluxes.csv
-            cases/*/output/verification_run_*/radiation.csv
-            cases/*/output/verification_run_*/vegetation.csv
-            cases/*/output/verification_run_*/aPAR.csv
+            cases/*/matlab.log
+            cases/*/source.sha256
+            cases/*/input.sha256
           if-no-files-found: error
