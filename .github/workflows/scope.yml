@@ -27,6 +27,11 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v7.0.1
         with:
+          ref: 554c1514e7795a13e7d028fb8cf842c8bd79ec8c
+          path: accepted
+          persist-credentials: false
+      - uses: actions/checkout@v7.0.1
+        with:
           repository: Christiaanvandertol/SCOPE
           ref: 5ce7b76b2144fdf55fdf8e4cbe35218733c45bb9
           path: recipe/model
@@ -35,7 +40,7 @@ jobs:
         shell: pwsh
         run: |
           Push-Location recipe
-          foreach ($p in '../hemi/scripts/hemi-pi.patch','../scripts/bulk.patch','../scripts/spectral.patch') {
+          foreach ($p in '../hemi/scripts/hemi-pi.patch','../scripts/bulk.patch','../scripts/spectral.patch','../accepted/scripts/x6-D.patch') {
               git apply --ignore-space-change --unidiff-zero --directory=model $p
               if ($LASTEXITCODE) { throw $p }
           }
