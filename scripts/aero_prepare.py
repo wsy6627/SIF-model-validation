@@ -1,4 +1,4 @@
-"""Public SCOPE fixtures for paired roughness resistance tests."""
+"""Public SCOPE fixtures for sequential transport tests."""
 from pathlib import Path as P
 import json, hashlib, sys, subprocess, shutil, difflib, re
 from collections import Counter
@@ -6,7 +6,7 @@ sys.path.insert(0, str(P('recipes/scripts').resolve()))
 from prepare_stress_case import prepare
 
 edition, group, mode=sys.argv[1:]
-assert mode in ('unstable','stable')
+assert mode=='transport'
 assert edition in ('B','R')
 model=P('model')
 cfg=json.loads(P('recipes/scripts/recipes.json').read_bytes())
@@ -47,9 +47,7 @@ elif group.startswith('options'):
     tests=dict(list(matrix['options'].items())[int(group[-1])-1::3])
 else:
     tests=matrix[group]
-# Original and 1a with both branches serve as repeatability controls.
-# In 'single' the opposite branch stays original. In 'paired' it stays at 1a.
-arms=['before','both','single','paired']
+arms=['before','height','disp','momentum','inertial','canopy','virtual','continuous','dry']
 old=None
 writejson(out/'plan.json',dict(edition=edition,block=group,mode=mode,arms=arms,cases=tests))
 for name,recipe in tests.items():
@@ -104,29 +102,42 @@ for name,recipe in tests.items():
         code=unique(code,anchor,'    aeroLin = meteo.L;\n'+anchor)
         anchor='    CONT        = ( maxEBercu'
         put(f,unique(code,anchor,P('scripts/aero_trace.txt').read_text(encoding='utf8')+'\n'+anchor))
-        if cond:
-            units='    rar = 1./(kappa*ustar).*((zr-h)/(zr-d) - phs_zr + phs_h);'
-            if arm=='both':
-                lines=['if unst || st',units]
-            else:
-                # Endpoint integral over displacement-corrected heights, rationalized for unstable flow.
-                if mode=='unstable':
-                    lines=['if unst','    rar = 1./(kappa*ustar).*((zr-h)/(zr-d)).*(2./(sqrt(1-16*(zr-d)./L)+sqrt(1-16*(h-d)./L)));']
-                    other='st'
-                else:
-                    lines=['if st','    rar = 1./(kappa*ustar).*((zr-h)/(zr-d)).*(1+2.5*((zr-d)+(h-d))./L);']
-                    other='unst'
-                if arm=='paired':lines+=['elseif '+other,units]
-            new='\n'.join(lines+['else','    '+line,'end'])
-            put(target/res,unique(text,line,new))
+        t=text
+        if arm!='before':
+            i=arms.index(arm)
+            new="""if unst
+    rar = 1./(kappa*ustar).*((zr-h)/(zr-d)).*(2./(sqrt(1-16*(zr-d)./L)+sqrt(1-16*(h-d)./L)));
+elseif st
+    rar = 1./(kappa*ustar).*((zr-h)/(zr-d)).*(1+2.5*((zr-d)+(h-d))./L);
+else
+    """+line+'\nend'
+            t=unique(t,line,new)
+            if i>=2:
+                t=unique(t,'function pm = psim(z,L,unst,st,x)','function pm = psim(z,L,unst,st,x)\nif unst, x=(1-16*z./L).^.25; end')
+            if i>=3:
+                t=unique(t,'\nustar', '\npm0=psim(z0m,L,unst,st,x);\npm_z=pm_z-pm0;\npm_h=pm_h-pm0;\nustar')
+            if i>=4:
+                t=unique(t,'function ph = psih(z,L,unst,st,x)','function ph = psih(z,L,unst,st,x)\nif unst, x=(1-16*z./L).^.25; end')
+            if i>=5:
+                t=re.sub(r'(?m)^rac\s*=', 'Kh=resist_out.Kh;\nrac =',t)
+                assert 'Kh=resist_out.Kh;' in t
+            if arm in ('virtual','continuous'):
+                h='meteo.L     = Monin_Obukhov(constants,meteo,Htot);'
+                v="""Ewater=Fs*(lEs./lambdas)+aggregator(LAI,lEcu./lambdau,lEch./lambdah,Fc,canopy,integr);
+        Hv=Htot+(Mair/MH2O-1)*cp*(Ta+273.15)*Ewater/(1+(Mair/MH2O-1)*e_to_q*ea);
+        meteo.L     = Monin_Obukhov(constants,meteo,Hv);"""
+                put(f,unique(f.read_text(encoding='utf8'),h,v))
+            if arm in ('continuous','dry'):
+                put(f,unique(f.read_text(encoding='utf8'),'meteo.L     = -1E6;', 'meteo.L     = -Inf;'))
+                t=unique(unique(t,' & L>-500',''),' & L<500','')
+            put(target/res,t)
         now=inventory(target)
         assert set(prior)==set(now)
         assert {k for k in prior if prior[k]!=now[k]}==({ebal,res} if cond else {ebal})
-        if arm=='before':ref=now
-        assert {k for k in ref if now[k]!=ref[k]}==({res} if cond else set())
         writejson(caseout/(arm+'.json'),now)
         if name==next(iter(tests)):
-            put(out/('resistances-'+arm+'.txt'),(target/res).read_text(encoding='utf8'))
-            if cond:
-                put(out/(arm+'.diff'),''.join(difflib.unified_diff(text.splitlines(True),(target/res).read_text(encoding='utf8').splitlines(True),'before',arm)))
+            for key in [res,ebal]:
+                before=(init/key).read_text(encoding='utf8')
+                after=(target/key).read_text(encoding='utf8')
+                put(out/(arm+P(key).stem+'.diff'),''.join(difflib.unified_diff(before.splitlines(True),after.splitlines(True),'original',arm)))
     print(name,patches,len(prior))

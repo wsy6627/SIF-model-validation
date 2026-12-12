@@ -1,12 +1,12 @@
-name: SCOPE roughness sublayer height integral 1b
+name: SCOPE transport tests
 on:
   workflow_dispatch:
     inputs:
       branch_test:
-        description: Select the single roughness sublayer branch
+        description: Experiment
         required: true
         type: choice
-        options: [unstable, stable]
+        options: [transport]
 
 permissions:
   contents: read
@@ -18,7 +18,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        edition: [B, R]
+        edition: [R]
         block: [spectrum, bsm, series, options1, options2, options3]
     steps:
       - uses: actions/checkout@v7.0.1
@@ -55,7 +55,7 @@ jobs:
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
-          name: height-${{ inputs.branch_test }}-${{ matrix.edition }}-${{ matrix.block }}
+          name: flux-${{ inputs.branch_test }}-${{ matrix.edition }}-${{ matrix.block }}
           path: evidence/
           if-no-files-found: error
           retention-days: 14
