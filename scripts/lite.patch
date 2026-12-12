@@ -1,0 +1,19 @@
+--- a/src/RTMs/RTMo.m
++++ b/src/RTMs/RTMo.m
+@@ -306,9 +306,9 @@
+     fs      = lidf'*mean(fs,2);%
+-    Rndir       = fs * Asun(j);                        % [13 x 36 x nl]   net
+-    Pndir       = fs * Pnsun(j);                       % [13 x 36 x nl]   net PAR
+-    Pndir_Cab   = fs * Pnsun_Cab(j);                   % [13 x 36 x nl]   net PAR Cab
+-    Rndir_Cab   = fs * Rnsun_Cab(j);                   %   net PAR energy units
+-    Pndir_Car   = fs * Pnsun_Car(j);                   % [13 x 36 x nl]   net PAR Cab
+-    Rndir_Car   = fs * Rnsun_Car(j);                   %   net PAR energy units
+-    Rndir_PAR   = fs * Rnsun_PAR(j);                   % [13 x 36 x nl]
++    Rndir       = fs * Asun(:);
++    Pndir       = fs * Pnsun(:);
++    Pndir_Cab   = fs * Pnsun_Cab(:);
++    Rndir_Cab   = fs * Rnsun_Cab(:);
++    Pndir_Car   = fs * Pnsun_Car(:);
++    Rndir_Car   = fs * Rnsun_Car(:);
++    Rndir_PAR   = fs * Rnsun_PAR(:);
+ else

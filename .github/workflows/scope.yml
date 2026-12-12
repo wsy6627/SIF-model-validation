@@ -20,6 +20,8 @@ jobs:
           ref: 5ce7b76b2144fdf55fdf8e4cbe35218733c45bb9
           path: model
           persist-credentials: false
+      - name: Apply the isolated lite index correction
+        run: git apply --ignore-space-change --directory=model -- scripts/lite.patch
       - uses: matlab-actions/setup-matlab@v3.2.0
         with:
           release: R2025b
