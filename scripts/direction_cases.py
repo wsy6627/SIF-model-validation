@@ -7,7 +7,7 @@ official = Path('recipe/model')
 inv = json.loads((base/'inventory.json').read_bytes())
 assert len(inv) == 118
 sha = lambda b: hashlib.sha256(b).hexdigest()
-assert sha(json.dumps(inv,sort_keys=True).encode()) == '4791887876dd8d2c70ec7332e87797365bc684a1fc8a46dd2ba8b0aa82a46f90'
+assert sha(json.dumps(inv,sort_keys=True).encode()) == 'b4a297d820e3765e1086ab39db6a3e90e2f3c0faa59ab5fdcebca5b58d8921e3'
 cases = {
     'short': {'s30':'30','s45':'45','s65':'30','fwd':'30,45','rev':'45,30',
               'repeat':'30,30,30','return30':'30,45,30','cab':'30,30','round':'30.001,30.002',
