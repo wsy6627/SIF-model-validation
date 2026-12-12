@@ -1,0 +1,81 @@
+% Explicitly separate terminal coverage from internal boundary semantics.
+audit.bank=leafopt;
+p=mly.pLAI;
+n=mly.nly;
+audit.x=cumsum(p/sum(p))*nl;
+x=cumsum(p)*nl/sum(p);
+x(end)=nl;
+audit.direct=x;
+cuts=floor(audit.x);
+cuts(end)=nl;
+shared=ismember(string(rule09),["legacy","snapped"]);
+if strcmp(rule09,'legacy')
+    raw=raw_grid09(mly,spectral,leafbio,optipar,nl);
+    audit.rawN=size(raw.refl,1);
+end
+if strcmp(rule09,'snapped') || strcmp(rule09,'floor')
+    z=audit.x;
+    close=abs(z-round(z))<=8*eps(max(1,abs(z)));
+    z(close)=round(z(close));
+    cuts=floor(z); cuts(end)=nl;
+elseif strcmp(rule09,'center')
+    cuts=round(x); % ties to the upper stratum in this experiment
+end
+W=zeros(nl,n);
+hits=W;
+if strcmp(rule09,'mix')
+    W=max(0,min((1:nl)',x)-max((0:nl-1)',[0 x(1:end-1)]));
+    hits=double(W>0);
+else
+    first=1;
+    for ii=1:n
+        jj=first:cuts(ii);
+        hits(jj,ii)=1;
+        W(jj,:)=0; W(jj,ii)=1;
+        first=max(1,cuts(ii)+double(~shared));
+    end
+end
+assert(all(abs(sum(W,2)-1)<1e-12))
+audit.W=W; audit.hits=hits;
+[~,owner]=max(W,[],2);
+b=audit.bank;
+leafopt.refl=b.refl(owner,:);
+leafopt.tran=b.tran(owner,:);
+leafopt.kChlrel=b.kChlrel(owner,:);
+leafopt.kCarrel=b.kCarrel(owner,:);
+leafopt.Mb=b.Mb(:,:,owner);
+leafopt.Mf=b.Mf(:,:,owner);
+for jj=find(sum(W>0,2)>1)'
+    u=W(jj,:); use=find(u>0);
+    if all(all(b.refl(use,:)==b.refl(use(1),:))) && all(all(b.tran(use,:)==b.tran(use(1),:))) && ...
+            all(p(use)>0) && isequal(mly.pCab(use),repmat(mly.pCab(use(1)),size(use)))
+        % Exact homogeneous negative control: only identical leaf inputs may bypass mixing.
+        same=true;
+        for field={'pCca','pCdm','pCw','pCs','pN'}
+            a=mly.(field{1}); same=same && all(a(use)==a(use(1)));
+        end
+        if same, continue; end
+    end
+    leafopt.refl(jj,:)=u*b.refl;
+    leafopt.tran(jj,:)=u*b.tran;
+    A=1-b.refl-b.tran;
+    den=u*A;
+    for field={'kChlrel','kCarrel'}
+        a=b.(field{1}); y=u*(A.*a);
+        assert(all(den>0))
+        leafopt.(field{1})(jj,:)=y./den;
+    end
+    leafopt.Mb(:,:,jj)=sum(b.Mb.*reshape(u,1,1,[]),3);
+    leafopt.Mf(:,:,jj)=sum(b.Mf.*reshape(u,1,1,[]),3);
+end
+if strcmp(rule09,'legacy')
+    m=audit.rawN;
+    assert(m==floor(audit.x(end)) && m<=nl)
+    for field={'refl','tran','kChlrel','kCarrel'}
+        assert(isequaln(raw.(field{1}),leafopt.(field{1})(1:m,:)))
+    end
+    for field={'Mb','Mf'}
+        assert(isequaln(raw.(field{1}),leafopt.(field{1})(:,:,1:m)))
+    end
+end
+end
