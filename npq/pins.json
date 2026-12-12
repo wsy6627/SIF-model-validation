@@ -1,0 +1,82 @@
+{
+  "c4_empirical": {
+    "biochemical": "7fef1570d810644570d21c1371206d4e434d52510e76adc88d845b3882afd2e6",
+    "candidate": "c34349cd641c504e281eb45d60e8693fe5237d22139dfb41a0c4a0790ed0d90e",
+    "group": "options",
+    "original": "22737c9391753093c44173566f719c906d4dbaaa75999a8bc463851a970d16dc",
+    "sha256": "22737c9391753093c44173566f719c906d4dbaaa75999a8bc463851a970d16dc",
+    "steps": 1
+  },
+  "detailed_leaf_angles": {
+    "biochemical": "7fef1570d810644570d21c1371206d4e434d52510e76adc88d845b3882afd2e6",
+    "candidate": "fd29aed09ff6b6ebe52c8dd4cd281a7f6db4cb88c5903b0314f890e173050a84",
+    "group": "options",
+    "original": "39313237834afec431e61368ce95dc1bb4b575de32caa3a348df1caceb94af9c",
+    "sha256": "39313237834afec431e61368ce95dc1bb4b575de32caa3a348df1caceb94af9c",
+    "steps": 1
+  },
+  "low_light_199": {
+    "biochemical": "7fef1570d810644570d21c1371206d4e434d52510e76adc88d845b3882afd2e6",
+    "candidate": "32bdf71d6fc1f2f32a4a8e66853e0e97a7a72577c623b19a596584fc8a32f7b6",
+    "group": "options",
+    "original": "867ccedd845dc8896e72298484dbbc7ae3abd75c525f987f35807976f3f3fcde",
+    "sha256": "867ccedd845dc8896e72298484dbbc7ae3abd75c525f987f35807976f3f3fcde",
+    "steps": 1
+  },
+  "low_light_200": {
+    "biochemical": "7fef1570d810644570d21c1371206d4e434d52510e76adc88d845b3882afd2e6",
+    "candidate": "1dc94f3320ef7bd9e6ddbba1d2a62b43c5f9166be47e62a2b92df64940a58dff",
+    "group": "options",
+    "original": "b2b9e4de20a6945296d4a26b478045634e509296fe8e022a047a36c7f90c9c2c",
+    "sha256": "b2b9e4de20a6945296d4a26b478045634e509296fe8e022a047a36c7f90c9c2c",
+    "steps": 1
+  },
+  "low_light_stability_off": {
+    "biochemical": "7fef1570d810644570d21c1371206d4e434d52510e76adc88d845b3882afd2e6",
+    "candidate": "692bd90c756376b0f49135fea88674e96d76d229d5c424e36183752537bf31cb",
+    "group": "options",
+    "original": "ef4386169a5d1d8c6ef130746d8d9ca819270a636b41771b6dfaa522c9e4ed37",
+    "sha256": "ef4386169a5d1d8c6ef130746d8d9ca819270a636b41771b6dfaa522c9e4ed37",
+    "steps": 1
+  },
+  "s1_fluorescence_2": {
+    "biochemical": "7fef1570d810644570d21c1371206d4e434d52510e76adc88d845b3882afd2e6",
+    "candidate": "c75542377c24738f58799f5e2becdd8050e2743017e4c2fb9c394209b2d70580",
+    "group": "options",
+    "original": "261be319752569cebca2e604579dd78168fabcd0739c4684660b1b19ec112512",
+    "sha256": "261be319752569cebca2e604579dd78168fabcd0739c4684660b1b19ec112512",
+    "steps": 1
+  },
+  "s2_magnani_c3": {
+    "biochemical": "7fef1570d810644570d21c1371206d4e434d52510e76adc88d845b3882afd2e6",
+    "candidate": "7ea314a640d67769f5cc00600f526f7bc126f567d40a0371dd05958c93a8f4a6",
+    "group": "options",
+    "original": "b6680cf04a35f59131b2bf70bb35e576820745d8a5b0e9b46bd32b14e9fa6904",
+    "sha256": "b6680cf04a35f59131b2bf70bb35e576820745d8a5b0e9b46bd32b14e9fa6904",
+    "steps": 1
+  },
+  "s2_magnani_c4": {
+    "biochemical": "7fef1570d810644570d21c1371206d4e434d52510e76adc88d845b3882afd2e6",
+    "candidate": "67f8fa3009fac46c61014da0ad6758f0d1933a57054e3286f0bb58e11ca17680",
+    "group": "options",
+    "original": "708937d96c728872eb57e44ba36a207e19ef64e9913a98ab5a1360f7177d11b7",
+    "sha256": "708937d96c728872eb57e44ba36a207e19ef64e9913a98ab5a1360f7177d11b7",
+    "steps": 1
+  },
+  "s4_layered_time_series": {
+    "biochemical": "7fef1570d810644570d21c1371206d4e434d52510e76adc88d845b3882afd2e6",
+    "candidate": "4d2812a1c5be3a24e49ceb2b004018d687adb186ccdb55775dbf00b149245110",
+    "group": "layered",
+    "original": "8017c5c90a65f17f349e99142f7a4e3e3c8fea438f436752e0e8febd28976964",
+    "sha256": "8017c5c90a65f17f349e99142f7a4e3e3c8fea438f436752e0e8febd28976964",
+    "steps": 30
+  },
+  "timeseries": {
+    "biochemical": "7fef1570d810644570d21c1371206d4e434d52510e76adc88d845b3882afd2e6",
+    "candidate": "97b6197e84ec52c636729cceb58c125a2238d5f56bd33b4fd2f2d66c7765bc7e",
+    "group": "standard",
+    "original": "47068e1d9f3b8da7102c5f00668c3667df25bf58a8d0b485f59640e2ec0ca37f",
+    "sha256": "47068e1d9f3b8da7102c5f00668c3667df25bf58a8d0b485f59640e2ec0ca37f",
+    "steps": 30
+  }
+}
