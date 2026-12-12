@@ -6,7 +6,7 @@ sys.path.insert(0, str(P('recipes/scripts').resolve()))
 from prepare_stress_case import prepare
 
 edition, group, mode=sys.argv[1:]
-assert mode=='coupled'
+assert mode=='exchange'
 assert edition in ('B','R')
 model=P('model')
 cfg=json.loads(P('recipes/scripts/recipes.json').read_bytes())
@@ -47,7 +47,7 @@ elif group.startswith('options'):
     tests=dict(list(matrix['options'].items())[int(group[-1])-1::3])
 else:
     tests=matrix[group]
-arms=['dry','cb','mask','ci','relax','mixed','leaf','soil','lambda','combo']
+arms=['combo','sim','wet','back','scale','uneven','plus','minus'] if group=='series' else ['combo','sim','wet','back','scale','uneven']
 old=None
 writejson(out/'plan.json',dict(edition=edition,block=group,mode=mode,arms=arms,cases=tests))
 for name,recipe in tests.items():
@@ -171,9 +171,9 @@ while CONT ''')
     if ~CONT""")
             c=unique(c,'if counter==10, Wc = 0.8;  end','Wc=1;')
             c=unique(c,'if counter==20; Wc = 0.6;  end','')
-            if arm in ('leaf','combo'):c=c.replace('4*leafbio.emis*sigmaSB*','8*leafbio.emis*sigmaSB*')
-            if arm in ('soil','combo'):c=unique(c,'dG = 4*','dG = -4*')
-            if arm in ('lambda','combo'):
+            if arm in ('leaf','combo','sim','wet','back','scale','uneven','plus','minus'):c=c.replace('4*leafbio.emis*sigmaSB*','8*leafbio.emis*sigmaSB*')
+            if arm in ('soil','combo','sim','wet','back','scale','uneven','plus','minus'):c=unique(c,'dG = 4*','dG = -4*')
+            if arm in ('lambda','combo','sim','wet','back','scale','uneven','plus','minus'):
                 c=unique(c,'    Tch         = Tch +',"""    sh=sh-2361*lEch.*(rac+bch.rcw)./(rhoa*e_to_q*lambdah.^2);
     su=su-2361*lEcu.*(rac+bcu.rcw)./(rhoa*e_to_q*lambdau.^2);
     ss=ss-2361*lEs.*(ras+rss)./(rhoa*e_to_q*lambdas.^2);
@@ -182,6 +182,58 @@ while CONT ''')
             if arm=='relax':m=m[:m.index('    m=0;')]+m[m.index('    Tch=reshape'):]
             c=unique(c,'Tch(abs(Tch)>100) = Ta;',m)
             c=unique(c,'Tcu(abs(Tcu)>100) = Ta;','')
+        if arm!='combo':
+            newbio=unique(b,P('scripts/ci.txt').read_text(),P('scripts/exchange.txt').read_text())
+            x=newbio.index('    gs=gsFun(')
+            y=newbio.index('\nend',x)
+            newbio=newbio[:x]+'    gs=gb;'+newbio[y:]
+            put(target/bio,newbio)
+            start=c.index('    bch     = b(');end=c.index('\n',c.index('    bcu     = b(',start))
+            block=c[start:end]
+            c=c[:start]+c[end:]
+            last='    ras     = (LAI+1)*(raa+raws);'
+            c=unique(c,last,last+"""
+    joint=options.Fluorescence_model~=1 && all(leafbio.BallBerry0>0);
+    meteo_h.exchange=rac; meteo_u.exchange=rac;
+"""+block)
+            c=unique(c,'    Htot    = Hstot + Hctot;',"""    if joint
+        meteo_h.Cs=Cch;meteo_u.Cs=Ccu;
+        ech=ea+0*Tch;ecu=ea+0*Tcu;
+        Cch=Ca+0*Tch;Ccu=Ca+0*Tcu;
+    end
+    Htot    = Hstot + Hctot;""")
+            if arm!='sim':
+                c=unique(c,'meteo.L     = Monin_Obukhov(constants,meteo,Htot);',"""Ewater=Fs*(lEs./lambdas)+aggregator(LAI,lEcu./lambdau,lEch./lambdah,Fc,canopy,integr);
+        Hv=Htot+(Mair/MH2O-1)*cp*(Ta+273.15)*Ewater/(1+(Mair/MH2O-1)*e_to_q*ea);
+        meteo.L     = Monin_Obukhov(constants,meteo,Hv);""")
+            c=c.replace('ech(:);ecu(:);.01*Cch(:);.01*Ccu(:);','log(ech(:));log(ecu(:));log(Cch(:));log(Ccu(:));')
+            c=unique(c,'    Ts=reshape(trial','    ech=exp(ech);ecu=exp(ecu);Cch=exp(Cch/100);Ccu=exp(Ccu/100);\n    Ts=reshape(trial')
+            c=unique(c,'    if ~CONT',"""    if ~joint
+        airGap=max([abs(Ccu(:)-meteo_u.Cs(:));abs(Cch(:)-meteo_h.Cs(:));10*abs(ech(:)-meteo_h.eb(:));10*abs(ecu(:)-meteo_u.eb(:))]);
+        CONT=(CONT || airGap>.1) && counter<maxit+1;
+    end
+    if ~CONT""")
+            c=unique(c,'size(histG,2)>5','size(histG,2)>10')
+            if arm in ('back','scale','uneven','plus','minus'):
+                c=unique(c,'histG=[]; histX=[];', 'lastMerit=Inf; histG=[]; histX=[];')
+                c=unique(c,'    trial=base;\n',"""    if norm(delta)>2*lastMerit
+        trial=fallback;histG=[];histX=[];lastMerit=Inf;
+    else
+        lastMerit=norm(delta);fallback=base;
+        trial=base;\n""")
+                c=unique(c,'    Tch=reshape(trial', '    end\n    Tch=reshape(trial')
+            if arm=='scale':
+                c=unique(c,'wz=sqrt(nlm);','wz=4*sqrt(nlm);')
+            if arm in ('uneven','plus','minus'):
+                c=unique(c,'    Tsold   = soil.Tsold;',"""    Tsold   = soil.Tsold;
+    if ~isfield(soil,'durations'), soil.durations=1800*ones(11,1); end""")
+                c=unique(c,'        G = GAM/sqrt(pi) * 2* sum(([Ts\'; Tsold(1:end-1,:)] - Tsold)/Deltat .* (sqrt(x) - sqrt(x-Deltat)));',"""        dt=[Deltat;soil.durations];
+        tm=cumsum(dt);
+        kernel=1./(sqrt(tm)+sqrt([0;tm(1:end-1)]));
+        G=GAM/sqrt(pi)*2*sum(([Ts';Tsold(1:end-1,:)]-Tsold).*kernel);""")
+                c=unique(c,'    soil.Tsold = Tsold;', '    soil.Tsold = Tsold;\n    soil.durations=dt(1:end-1);')
+                if arm in ['plus','minus']:
+                    c=unique(c,'    Tsold   = soil.Tsold;', '    Tsold   = soil.Tsold;\n    if k==13, Tsold(4,1)=Tsold(4,1)'+('+' if arm=='plus' else '-')+'0.01; soil.Tsold=Tsold; end')
         put(f,c)
         now=inventory(target)
         assert set(prior)==set(now)

@@ -1,0 +1,28 @@
+amb=Cs; r0=RH; ga=rhoa/(Mair*1e-3*meteo.exchange);
+    sb=1.6*ppm2bar;
+    same=computeA_fun(amb);
+    lo=min(same,0); hi=min(max(same,0),amb*ga/sb);
+    for ix=1:100
+        a0=lo+(hi-lo)/2;
+        drop=a0*sb;
+        Cs=amb-drop/ga;
+        t=BallBerrySlope.*max(a0,0).*ppm2bar./(Cs+1e-9);
+        q0=ga-BallBerry0-t;
+        disc=sqrt(q0.^2+4*ga*(BallBerry0+t.*r0));
+        gb=(disc-q0)/2;
+        gr=2*ga*(BallBerry0+t.*r0)./(disc+q0);
+        gb(q0>0)=gr(q0>0);
+        gb(a0<=0)=BallBerry0;
+        Ci=max(minCi.*Cs,Cs-drop./gb);
+        err=computeA_fun(Ci)-a0;
+        done=abs(err).*sb.*(1/ga+1./gb)<=1e-13;
+        if all(done(:)),break;end
+        lo(err>0)=a0(err>0);
+        hi(err<0)=a0(err<0);
+        lo(done)=a0(done);
+        hi(done)=a0(done);
+    end
+    assert(all(done(:)));
+    idx=Ci<=minCi.*Cs;
+    gb(idx)=drop(idx)./(Cs(idx)-Ci(idx));
+    RH=(ga*r0+gb)./(ga+gb);
