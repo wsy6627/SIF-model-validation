@@ -1,0 +1,7 @@
+--- a/src/RTMs/RTMz.m
++++ b/src/RTMs/RTMz.m
+@@ -195,2 +195,2 @@
+-rad.rso(iwlfi)          = rad.rso(iwlfi) + LoF_(:,1)./(rad.Esun_(iwlfi));
+-rad.rdo(iwlfi)          = rad.rdo(iwlfi) + LoF_(:,2)./(rad.Esky_(iwlfi));
++rad.rso(iwlfi)          = rad.rso(iwlfi) + pi*LoF_(:,1)./(rad.Esun_(iwlfi));
++rad.rdo(iwlfi)          = rad.rdo(iwlfi) + pi*LoF_(:,2)./(rad.Esky_(iwlfi));

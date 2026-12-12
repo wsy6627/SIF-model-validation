@@ -1,4 +1,4 @@
-name: SCOPE combined soil boundary regression references
+name: SCOPE RTMz separate A B C experiments
 
 on:
   workflow_dispatch:
@@ -10,10 +10,6 @@ jobs:
   matlab:
     runs-on: windows-2022
     timeout-minutes: 40
-    strategy:
-      fail-fast: false
-      matrix:
-        block: [standard, layered, options, spectrum, bsm]
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -35,6 +31,11 @@ jobs:
           ref: 5ce7b76b2144fdf55fdf8e4cbe35218733c45bb9
           path: model
           persist-credentials: false
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          path: x6
+          persist-credentials: false
       - name: Prepare input trees
         shell: pwsh
         run: |
@@ -42,25 +43,24 @@ jobs:
               git apply --ignore-space-change --unidiff-zero --directory=model $p
               if ($LASTEXITCODE) { throw $p }
           }
-          python scripts/prepare.py ${{ matrix.block }}
+          python x6/scripts/x6.py
       - uses: matlab-actions/setup-matlab@v3.2.0
         with:
           release: R2025b
           products: Statistics_and_Machine_Learning_Toolbox
       - uses: matlab-actions/run-command@v3.4.0
         with:
-          command: addpath(fullfile(pwd,'scripts')); if strcmp('${{ matrix.block }}','standard'), thermal_reference; end; run_scope_probes
+          command: addpath(fullfile(pwd,'x6','scripts')); run_xanthophyll
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
-          name: boundary-${{ matrix.block }}
+          name: xanthophyll-abc
           path: |
-            reference/*.bin
-            cases/*/inventory.json
-            cases/*/matlab.log
-            cases/*/snapshot.mat
-            cases/*/layer-temperatures.csv
-            cases/*/input/input_data_latin_hypercube.csv
-            cases/*/input/setoptions.csv
-            cases/*/output/verification_run_*/**
+            paired/*/inventory.json
+            paired/*/run-inventory.json
+            paired/*/matlab.log
+            paired/*/view-*.mat
+            paired/*/state-*.mat
+            paired/*/layer-temperatures.csv
+            paired/*/output/verification_run_*/**
           if-no-files-found: error
