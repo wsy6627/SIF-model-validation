@@ -6,7 +6,7 @@ sys.path.insert(0, str(P('recipes/scripts').resolve()))
 from prepare_stress_case import prepare
 
 edition, group, mode=sys.argv[1:]
-assert mode=='transport'
+assert mode=='coupled'
 assert edition in ('B','R')
 model=P('model')
 cfg=json.loads(P('recipes/scripts/recipes.json').read_bytes())
@@ -47,7 +47,7 @@ elif group.startswith('options'):
     tests=dict(list(matrix['options'].items())[int(group[-1])-1::3])
 else:
     tests=matrix[group]
-arms=['before','height','disp','momentum','inertial','canopy','virtual','continuous','dry']
+arms=['dry','cb','mask','ci','relax','mixed','leaf','soil','lambda','combo']
 old=None
 writejson(out/'plan.json',dict(edition=edition,block=group,mode=mode,arms=arms,cases=tests))
 for name,recipe in tests.items():
@@ -104,7 +104,7 @@ for name,recipe in tests.items():
         put(f,unique(code,anchor,P('scripts/aero_trace.txt').read_text(encoding='utf8')+'\n'+anchor))
         t=text
         if arm!='before':
-            i=arms.index(arm)
+            i=5
             new="""if unst
     rar = 1./(kappa*ustar).*((zr-h)/(zr-d)).*(2./(sqrt(1-16*(zr-d)./L)+sqrt(1-16*(h-d)./L)));
 elseif st
@@ -121,22 +121,74 @@ else
             if i>=5:
                 t=re.sub(r'(?m)^rac\s*=', 'Kh=resist_out.Kh;\nrac =',t)
                 assert 'Kh=resist_out.Kh;' in t
-            if arm in ('virtual','continuous'):
-                h='meteo.L     = Monin_Obukhov(constants,meteo,Htot);'
-                v="""Ewater=Fs*(lEs./lambdas)+aggregator(LAI,lEcu./lambdau,lEch./lambdah,Fc,canopy,integr);
-        Hv=Htot+(Mair/MH2O-1)*cp*(Ta+273.15)*Ewater/(1+(Mair/MH2O-1)*e_to_q*ea);
-        meteo.L     = Monin_Obukhov(constants,meteo,Hv);"""
-                put(f,unique(f.read_text(encoding='utf8'),h,v))
-            if arm in ('continuous','dry'):
+            if cond:
                 put(f,unique(f.read_text(encoding='utf8'),'meteo.L     = -1E6;', 'meteo.L     = -Inf;'))
                 t=unique(unique(t,' & L>-500',''),' & L<500','')
+            if arm!='dry':
+                t=unique(t,'pm          = -5*z./L;', 'pm = -6.1*log(z/L+(1+(z/L)^2.5)^(1/2.5));')
+                t=unique(t,'ph      = -5*z./L;', 'ph = -5.3*log(z/L+(1+(z/L)^1.1)^(1/1.1));')
+                t=unique(t,'(1+2.5*((zr-d)+(h-d))./L)','cbmean((h-d)/L,(zr-d)/L)')
+                t=unique(t,'Kh*(1+ 5*(h-d)./L  ).^-1','Kh/cbq((h-d)/L)')
+                t+='\n'+P('scripts/cb.txt').read_text()
+            if arm not in ('dry','cb','mask','ci'):
+                t=unique(t,'max(0.3,meteo.u)','meteo.u')
+                t=unique(t,'max(.001,kappa*u./(log((z-d)/z0m) - pm_z))','kappa*u./(log((z-d)/z0m) - pm_z)')
+                t=unique(t,'max(ustar/kappa .* (log((h-d)/z0m) - pm_h     ),.01)','ustar/kappa*(log((h-d)/z0m)-pm_h)')
             put(target/res,t)
+        bio='src/fluxes/biochemical.m'
+        guard='src/supporting/fixedp_brent_ari.m'
+        b=(target/bio).read_text(encoding='utf8')
+        b=unique(b,'Kn./(Kn +Kp+Kf+Kd)','Kn./(Kn +Kpa+Kf+Kd)')
+        if arm=='mask':
+            fn=target/guard
+            t0=fn.read_text(encoding='utf8')
+            t0=re.sub(r'(?m)^(\s*(?:if|while) [~]?)any\(\s*(\w+)\s*\)',r'\1any(\2(:))',t0)
+            t0=unique(t0,'all(abs(err_s) < tolFn)','all(abs(err_s(:)) < tolFn)')
+            t0=unique(t0,'~all(use_secant | use_quad | use_bisection |  ~err_outside_tol)',"~all(use_secant | use_quad | use_bisection |  ~err_outside_tol,'all')")
+            put(fn,t0)
+        if arm not in ('dry','cb','mask'):
+            original=next(l for l in b.splitlines() if l.lstrip().startswith('[Ci] = fixedp_brent_ari'))
+            b=unique(b,original,'    '+P('scripts/ci.txt').read_text())
+            gs=next(l for l in b.splitlines() if l.startswith('gs ') and 'Cs-Ci' in l)
+            b=unique(b,gs,"""if all(BallBerry0==0)
+    """+gs+"""
+else
+    gs=gsFun(Cs,RH,A.*ppm2bar,BallBerrySlope,BallBerry0);
+    gBound=Ci<=minCi.*Cs;
+    gs(gBound)=1.6*A(gBound).*ppm2bar./(Cs(gBound)-Ci(gBound));
+end""")
+        put(target/bio,b)
+        c=f.read_text(encoding='utf8')
+        if arm not in ('dry','cb','mask','ci'):
+            c=unique(c,'\nwhile CONT ','''
+nhm=numel(Tch); nlm=nhm+numel(Tcu); wz=sqrt(nlm);
+histG=[]; histX=[]; zEff=meteo.z-canopy.d;
+while CONT ''')
+            vec='[Tch(:);Tcu(:);ech(:);ecu(:);.01*Cch(:);.01*Ccu(:);Ts(:);wz*asinh(zEff/meteo.L)]'
+            c=unique(c,'    aeroLin = meteo.L;', '    stateIn='+vec+';\n    aeroLin = meteo.L;')
+            c=unique(c,'    if ~CONT',"""    budget=Fs*EBers+aggregator(LAI,EBercu,EBerch,Fc,canopy,integr);
+    CONT=(CONT || abs(budget)>maxEBer || abs(zEff/meteo.L-zEff/aeroLin)>1e-3) && counter<maxit+1;
+    if ~CONT""")
+            c=unique(c,'if counter==10, Wc = 0.8;  end','Wc=1;')
+            c=unique(c,'if counter==20; Wc = 0.6;  end','')
+            if arm in ('leaf','combo'):c=c.replace('4*leafbio.emis*sigmaSB*','8*leafbio.emis*sigmaSB*')
+            if arm in ('soil','combo'):c=unique(c,'dG = 4*','dG = -4*')
+            if arm in ('lambda','combo'):
+                c=unique(c,'    Tch         = Tch +',"""    sh=sh-2361*lEch.*(rac+bch.rcw)./(rhoa*e_to_q*lambdah.^2);
+    su=su-2361*lEcu.*(rac+bcu.rcw)./(rhoa*e_to_q*lambdau.^2);
+    ss=ss-2361*lEs.*(ras+rss)./(rhoa*e_to_q*lambdas.^2);
+    Tch         = Tch +""")
+            m=P('scripts/mix.txt').read_text()
+            if arm=='relax':m=m[:m.index('    m=0;')]+m[m.index('    Tch=reshape'):]
+            c=unique(c,'Tch(abs(Tch)>100) = Ta;',m)
+            c=unique(c,'Tcu(abs(Tcu)>100) = Ta;','')
+        put(f,c)
         now=inventory(target)
         assert set(prior)==set(now)
-        assert {k for k in prior if prior[k]!=now[k]}==({ebal,res} if cond else {ebal})
+        assert {k for k in prior if prior[k]!=now[k]}==({ebal,res,bio}|({guard} if arm=='mask' else set()))
         writejson(caseout/(arm+'.json'),now)
         if name==next(iter(tests)):
-            for key in [res,ebal]:
+            for key in [res,ebal,bio,guard]:
                 before=(init/key).read_text(encoding='utf8')
                 after=(target/key).read_text(encoding='utf8')
                 put(out/(arm+P(key).stem+'.diff'),''.join(difflib.unified_diff(before.splitlines(True),after.splitlines(True),'original',arm)))

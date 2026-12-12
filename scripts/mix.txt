@@ -1,0 +1,29 @@
+stateOut=[Tch(:);Tcu(:);ech(:);ecu(:);.01*Cch(:);.01*Ccu(:);Ts(:);wz*asinh(zEff/meteo.L)];
+    delta=stateOut-stateIn;
+    base=stateIn+0.5*delta;
+    trial=base;
+    m=0;
+    for ix=size(histG,2):-1:1
+        col=delta-histG(:,ix);
+        imageCol=base-histX(:,ix);
+        for ix2=1:m
+            alpha=Qmix(:,ix2)'*col;
+            col=col-alpha*Qmix(:,ix2);
+            imageCol=imageCol-alpha*Pmix(:,ix2);
+        end
+        sc=norm(col);
+        if sc<=sqrt(eps)*max(1,norm(delta)), continue; end
+        m=m+1;
+        Qmix(:,m)=col/sc; Pmix(:,m)=imageCol/sc;
+        trial=trial-(Qmix(:,m)'*delta)*Pmix(:,m);
+    end
+    histG=[histG delta]; histX=[histX base];
+    if size(histG,2)>5, histG(:,1)=[]; histX(:,1)=[]; end
+    if norm(trial-stateIn)>8*norm(delta)
+        trial=base; histG=delta; histX=base;
+    end
+    Tch=reshape(trial(1:nhm),size(Tch)); Tcu=reshape(trial(nhm+1:nlm),size(Tcu));
+    ech=reshape(trial(nlm+1:nlm+nhm),size(ech)); ecu=reshape(trial(nlm+nhm+1:2*nlm),size(ecu));
+    Cch=100*reshape(trial(2*nlm+1:2*nlm+nhm),size(Cch)); Ccu=100*reshape(trial(2*nlm+nhm+1:3*nlm),size(Ccu));
+    Ts=reshape(trial(3*nlm+1:3*nlm+2),size(Ts));
+    meteo.L=zEff/sinh(trial(end)/wz);

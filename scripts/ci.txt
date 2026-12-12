@@ -1,0 +1,18 @@
+lookup=@(v) Ci_next(v,Cs,RH,minCi,BallBerrySlope,BallBerry0,computeA_fun,ppm2bar);
+    lo=minCi.*Cs;
+    [~,hi]=lookup(Cs);
+    hi=max(hi,Cs);
+    [~,bottom]=lookup(lo);
+    bound=bottom<=lo;
+    hi(bound)=lo(bound);
+    for ciStep=1:100
+        Ci=lo+(hi-lo)./2;
+        residual=lookup(Ci);
+        done=abs(residual)<=1e-13;
+        if all(done(:)), break; end
+        lo(residual>0 & ~done)=Ci(residual>0 & ~done);
+        hi(residual<0 & ~done)=Ci(residual<0 & ~done);
+        lo(done)=Ci(done);
+        hi(done)=Ci(done);
+    end
+    assert(all(done(:)));
