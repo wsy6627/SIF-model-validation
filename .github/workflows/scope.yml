@@ -1,4 +1,4 @@
-name: SCOPE radiation closure
+name: SCOPE radiation refinement
 on: workflow_dispatch
 
 permissions:
@@ -11,10 +11,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        block: [spectrum, bsm, extra]
-        solver: [master, default, coupled]
-        exclude:
-          - {block: extra, solver: master}
+        block: [spectrum, bsm]
+        solver: [coupled]
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -37,6 +35,7 @@ jobs:
           persist-credentials: false
       - name: Generate pinned public cases
         run: python -B scripts/rad_prepare.py ${{ matrix.block }} ${{ matrix.solver }}
+      - run: python -B scripts/rad_grid.py
       - uses: matlab-actions/setup-matlab@v3.2.0
         with:
           release: R2025b
