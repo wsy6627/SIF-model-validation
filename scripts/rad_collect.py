@@ -14,7 +14,8 @@ for name in plan['cases']:
         hashes[arm]={}
         for p in sorted((src/'output').glob('*/*.bin')):
             hashes[arm][p.name]=hashlib.sha256(p.read_bytes()).hexdigest()
-            if arm!='clean':shutil.copyfile(p,dst/p.name)
+            keep=plan.get('phase')!='wind' or p.stem in ['aPAR','vegetation','radiation','fluxes','resistances','fluorescence_scalars']
+            if arm!='clean' and keep:shutil.copyfile(p,dst/p.name)
         if arm=='clean':
             shutil.copytree(src/'input',ev/name/'inputs')
             shutil.copyfile(src/'set_parameter_filenames.csv',ev/name/'set_parameter_filenames.csv')

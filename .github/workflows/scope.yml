@@ -1,4 +1,4 @@
-name: SCOPE radiation refinement
+name: SCOPE exponential layer comparison
 on: workflow_dispatch
 
 permissions:
@@ -11,8 +11,16 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        block: [spectrum, bsm]
-        solver: [coupled]
+        block: [spectrum, bsm, extra]
+        solver: [coupled, default]
+        phase: [main, grid, wind]
+        exclude:
+          - phase: grid
+            block: extra
+          - phase: grid
+            solver: default
+          - phase: wind
+            block: extra
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -34,8 +42,7 @@ jobs:
           path: model
           persist-credentials: false
       - name: Generate pinned public cases
-        run: python -B scripts/rad_prepare.py ${{ matrix.block }} ${{ matrix.solver }}
-      - run: python -B scripts/rad_grid.py
+        run: python -B scripts/exp_prepare.py ${{ matrix.block }} ${{ matrix.solver }} ${{ matrix.phase }}
       - uses: matlab-actions/setup-matlab@v3.2.0
         with:
           release: R2025b
@@ -49,7 +56,7 @@ jobs:
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
-          name: radiation-${{ matrix.solver }}-${{ matrix.block }}
+          name: radiation-${{ matrix.phase }}-${{ matrix.solver }}-${{ matrix.block }}
           path: evidence/
           if-no-files-found: error
           retention-days: 14

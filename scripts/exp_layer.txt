@@ -1,0 +1,39 @@
+% exp4: matrix exponential with integrated absorption, reduced analytically.
+% Homogeneous coefficients within each cell. No inverse of the generator.
+% M=[-a,b;-b,a], (d*M)^2 = z I. Beam decays by exp(-u).
+d4 = iLAI;
+u4 = k*d4;
+assert(d4<=.10000000001 && u4<=3 && Cv==1 && k>0);
+z4 = d4^2*((a-sigb).*(a+sigb));
+assert(max(abs(z4),[],'all')<=.01000000001);
+% F(m+1)=integral from 0 to 1 of exp(-u*t)*(1-t)^m/m! dt.
+% Taylor in u avoids cancellation even for k*d near zero.
+j4 = 0:12;
+F4 = 1./factorial(j4+33);
+for r4=31:-1:0
+    F4 = 1./factorial(j4+r4+1) - u4*F4;
+end
+% cosh(sqrt(z)), sinhc, and first/second integrals of exp(d*M*t).
+C4 = 1+z4.*(1/2+z4.*(1/24+z4.*(1/720+z4.*(1/40320+z4/3628800))));
+S4 = 1+z4.*(1/6+z4.*(1/120+z4.*(1/5040+z4.*(1/362880+z4/39916800))));
+J4 = 1/2+z4.*(1/24+z4.*(1/720+z4.*(1/40320+z4.*(1/3628800+z4/479001600))));
+K4 = 1/6+z4.*(1/120+z4.*(1/5040+z4.*(1/362880+z4.*(1/39916800+z4/6227020800))));
+cb4=F4(11); sb4=F4(12); tb4=F4(13);
+for r4=4:-1:0
+    cb4=F4(2*r4+1)+z4.*cb4;
+    sb4=F4(2*r4+2)+z4.*sb4;
+    tb4=F4(2*r4+3)+z4.*tb4;
+end
+tau_dd = 1./(C4+d4*a.*S4);
+rho_dd = d4*sigb.*S4.*tau_dd;
+rho_sd = d4*tau_dd.*(cb4.*sb+d4*sb4.*(sigb.*sf+a.*sb));
+tau_sd = d4*(cb4.*sf-d4*sb4.*(a.*sf+sigb.*sb)+sigb.*S4.*rho_sd);
+% Exact mean of D+U = L*(Dtop+Ubottom) + W*Btop + Q*H.
+% H is actual isotropic one-face emission per unit LAI.
+T4 = S4+d4*(a+sigb).*J4;
+L4 = T4.*tau_dd;
+W4 = T4.*rho_sd+d4*(sb4.*(sf-sb)-d4*(a+sigb).*tb4.*(sf+sb));
+Q4 = d4*(T4.*L4-2*d4*(a+sigb).*K4);
+rad.iso4 = L4(:,spectral.IwlT);
+rad.heat4 = Q4(:,end);
+beam4 = exp(-u4*(0:nl-1)');
