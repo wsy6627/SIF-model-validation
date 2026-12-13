@@ -164,6 +164,19 @@ def md12(folder):
     # Bundle sheath, alpha = 0. von Caemmerer 2021 equations 21-24.
     file = folder / MD12
     edit(file, '+Rd.*dum5;', '-Rd.*dum5;')
+    line = next(x for x in file.read_text(encoding='utf8').splitlines() if x.startswith('J      = (Q2+Jms'))
+    edit(file,line,line+'''
+if strcmp(Type,'C4')
+    t = Q2 + Jms;
+    valid = t>0;
+    jprod = Q2.*Jms;
+    J(valid) = 2.*jprod(valid)./(t(valid)+sqrt(t(valid).^2-4*THETA.*jprod(valid)));
+end''')
+    line = next(x for x in file.read_text(encoding='utf8').splitlines() if x.startswith('        Aj    =  (-b - sqrt'))
+    edit(file,line,line+'''
+        neg = b<0;
+        denominator = -b+sqrt(b.^2-4.*a.*c);
+        Aj(neg) = 2.*c(neg)./denominator(neg);''')
     s = file.read_text(encoding='utf8')
     i = s.index('        if any(A==Ac)')
     j = s.index('\n        end', i) + len('\n        end')
