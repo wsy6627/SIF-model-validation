@@ -1,13 +1,13 @@
-name: SCOPE-R C1 and C2 independent MATLAB references
+name: SCOPE-R C3 leaf exchange independent MATLAB references
 on:
   workflow_dispatch:
     inputs:
       stage:
         description: Scope of the reference experiment
         type: choice
-        options: [pilot, full]
+        options: [full]
         required: true
-        default: pilot
+        default: full
 
 permissions:
   contents: read
@@ -19,7 +19,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: ${{ fromJSON(inputs.stage == 'pilot' && '[{"mode":"default","block":"pilot"},{"mode":"coupled","block":"pilot"}]' || '[{"mode":"default","block":"standard"},{"mode":"default","block":"layered"},{"mode":"default","block":"options"},{"mode":"default","block":"spectrum"},{"mode":"default","block":"bsm"},{"mode":"coupled","block":"series"},{"mode":"coupled","block":"spectrum"},{"mode":"coupled","block":"bsm"},{"mode":"coupled","block":"options1"},{"mode":"coupled","block":"options2"},{"mode":"coupled","block":"options3"}]') }}
+        mode: [default]
+        block: [standard, layered, options, spectrum, bsm]
     env:
       PYTHONUTF8: '1'
       PYTHONDONTWRITEBYTECODE: '1'

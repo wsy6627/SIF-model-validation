@@ -2,6 +2,8 @@ function [b, fb, steps] = fixedp_brent_ari(func, x0, corner, tol)
 % R validation only. Vector form of the upstream Brent method (A. Kornfeld).
 % Use full-size function evaluations and masked updates for each leaf.
 assert(isempty(corner) && tol == 1e-7);
+% Resolve carbon diffusion at a finer scale than the original absolute tolerance.
+tol=1e-13;
 [fa,b] = func(x0);
 a = x0 + zeros(size(b));
 fa = fa + zeros(size(b));

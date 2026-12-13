@@ -141,6 +141,22 @@ def trace(d, strict):
     shutil.copyfile(CODE/'audit_ci.m',d/'src/supporting/audit_ci.m')
 
 
+def forward(folder):
+    # Evaluate g directly on interior solutions. Only active constraints
+    # and the algebraic zero-intercept branch use an inverse CO2 gradient.
+    file = folder / BIO
+    line = next(s for s in file.read_text(encoding='utf8').splitlines() if s.startswith('gs ') and 'Cs-Ci' in s)
+    edit(file, line, '''if all(BallBerry0 == 0)
+    gs = max(0, 1.6 * A .* ppm2bar ./ (Cs-Ci));
+else
+    gs = gsFun(Cs,RH,A.*ppm2bar,BallBerrySlope,BallBerry0);
+    gap = Cs-Ci;
+    active = Ci <= minCi.*Cs & gap>0;
+    gs(active) = 1.6.*A(active).*ppm2bar./gap(active);
+    assert(all(isfinite(gs(:))) && all(gs(:)>0));
+end''')
+
+
 def build(mode, block):
     pilot = block == 'pilot'
     assert mode in ('default','coupled')
@@ -148,6 +164,7 @@ def build(mode, block):
     export(RECIPE,'scripts',Path('recipes'))
     export('1592010b5e780ea87b6754669c7fc4823440eaf4','scripts',Path('hemi'))
     cases = (legacy if mode=='default' else coupled)(block,pilot)
+    if block == 'standard': forward(MODEL)
     tests = []
     for name,source in sorted(cases.items()):
         arms = ['history','r0','c1','c2','both'] if pilot else ['both']
@@ -165,6 +182,7 @@ def build(mode, block):
                 remap(target/LAYERS)
             if mode=='default' and arm not in ('history','r0','c1','trace0'):
                 shutil.copyfile(CODE/'fixedp_brent_ari.m',target/BRENT)
+            if mode=='default': forward(target)
             if arm.startswith('trace'):
                 trace(target, arm=='trace2')
             if arm.startswith('single'):

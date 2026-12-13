@@ -12,7 +12,7 @@ ref=(lo+hi)/2;
 assert(max(abs(defect(ref)),[],'all')<1e-15);
 [f,A,g]=defect(Ci);
 if strict
-    assert(all(abs(f(:))<=1e-7) && all(Ci>=frac.*Cs,'all'));
+    assert(all(abs(f(:))<=1e-13) && all(Ci>=frac.*Cs,'all'));
 end
 fid=fopen('roots.bin','a','ieee-le');
 assert(fid>0);

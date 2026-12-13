@@ -1,15 +1,7 @@
 {
-  "coupled-bsm": "f96b8bcce15c65adbf1a2f96b484c30c9e90b51f59def76231d503101b5a122b",
-  "coupled-options1": "e7aa649e46ffde0af4598976f2f86a43e8508963e8eca59a608377afe2e3e40d",
-  "coupled-options2": "7ff331bc6f6389139eba8b47371eb708d8a472cd84efa7f943c88824083ccdf9",
-  "coupled-options3": "fe47d14eb44085c435c66ac5ca49bcb8419f6458ce5eb5c96e644a635b320bb8",
-  "coupled-pilot": "aac7c24ea4815301560c07ec57f9e1ea7745475005971091a3e06ac0f3d1d77c",
-  "coupled-series": "4b7dfeb42d3bbfb6fa7972ad1b006137a3d076a4edf6f5828ac3b3b08c8118a0",
-  "coupled-spectrum": "cd2bed889ab98ebeee5a045c1ec73ce09830e52c7b6df45c4f54c92a67367942",
-  "default-bsm": "cf96bbe3fb198fb1dedab31174920f5c8d0da326e18dd90f334e1517222d94fe",
-  "default-layered": "c198426bbd4c2c8462aa6bcd793455c334ed7f410d97de2d52e4d7e16f727c87",
-  "default-options": "5a09f65f1443b1905208d478a13a4862fbaa645968909858927624992e5a1f2b",
-  "default-pilot": "eebe29f7f1a145afbd220ebe7a4a3f4652b684fef1c48f19e865c0d2637b1af2",
-  "default-spectrum": "d136cea61f6e46374888c35df2be757c82634c65c738b6b45643156ba0b54587",
-  "default-standard": "1b55d5fec654e2257811b3dadf0f00874d5bd40c50915c2713d27eecb331a89b"
+  "default-bsm": "bd5f5cfe4aed18303821a4127c288bec25b7797b25edf1020e1b0f4a0cabed29",
+  "default-layered": "541b4a2082d2630f2491359771a139dcdeda101f04300c7d11101cd15455053c",
+  "default-options": "117cb8f59849437393599c9b996586d93c018015a0f29b83451a2ea16ebccc1f",
+  "default-spectrum": "eac04570c5c691ddfcdd011810f9ad3dad9b5513e545f25fad047a4d39380a94",
+  "default-standard": "3f55ba08df5ac4c5827b901072264b5468505230aa4f86eb6fe826beda46a90f"
 }
