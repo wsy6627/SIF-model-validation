@@ -1,0 +1,29 @@
+    if counter==1
+        resumeMix=false;
+        firstState=stateIn;
+        firstDelta=stateOut-stateIn;
+        firstDelta(end)=.25*firstDelta(end);
+    end
+    adaptive=~strcmp(variant,'same');
+    protect=contains(lower(variant),'safe') || contains(lower(variant),'pivot');
+    changeEarly=contains(lower(variant),'pivot');
+    if resumeMix || strcmp(variant,'tightSlow')
+        stateOut(end)=stateIn(end)+.25*(stateOut(end)-stateIn(end));
+    end
+    nold=size(histG,2);priorMerit=lastMerit;
+ORIGINAL_STEP
+    beforeGuard=trial;
+    unsafe=protect && ~isempty(histG) && abs(trial(end))>max(abs(stateIn(end)),abs(stateOut(end)))+log(8)*wz;
+    if adaptive && ~resumeMix && ~strcmp(variant,'tightSlow') && (counter==floor(maxit/2) || (unsafe && changeEarly))
+        resumeMix=true;
+        if strcmp(variant,'continueSlow')
+            trial=stateIn;
+        else
+            trial=firstState;
+        end
+        histG=[];histX=[];lastMerit=Inf;
+    elseif unsafe
+        trial=base;histG=delta;histX=base;
+    end
+    diag=fopen([variant 'steps.bin'],'a','ieee-le');
+    fwrite(diag,[k;counter;nlm;nold;size(histG,2);norm(delta);priorMerit;wz;stateIn;delta;beforeGuard;trial],'double');fclose(diag);
