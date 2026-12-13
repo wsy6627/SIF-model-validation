@@ -9,12 +9,12 @@ for name in plan['cases']:
         src=P('cases')/name/arm
         dst=ev/name/arm
         dst.mkdir()
-        for f in ['audit.bin','temps.bin','matlab.log','edges.bin','optical.bin']:
+        for f in ['audit.bin','temps.bin','matlab.log','edges.bin','optical.bin','trace.bin']:
             if (src/f).is_file():shutil.copyfile(src/f,dst/f)
         hashes[arm]={}
         for p in sorted((src/'output').glob('*/*.bin')):
             hashes[arm][p.name]=hashlib.sha256(p.read_bytes()).hexdigest()
-            keep=plan.get('phase')!='wind' or p.stem in ['aPAR','vegetation','radiation','fluxes','resistances','fluorescence_scalars']
+            keep=p.stem in ['aPAR','vegetation','radiation','fluxes','resistances','fluorescence_scalars']
             if arm!='clean' and keep:shutil.copyfile(p,dst/p.name)
         if arm=='clean':
             shutil.copytree(src/'input',ev/name/'inputs')
