@@ -1,0 +1,14 @@
+    selected=contains(lower(variant),'rule');
+    nold=size(histG,2);priorMerit=lastMerit;
+ORIGINAL_STEP
+    beforeGuard=trial;
+    if selected
+    if counter==floor(maxit/2) && 2*weakCount>counter
+        resumed=true;trial=initialState;
+        histG=[];histX=[];lastMerit=Inf;
+    elseif ~isempty(histG) && abs(trial(end))>max(abs(stateIn(end)),abs(stateIn(end)+delta(end)))+log(1/sqrt(eps))*wz
+        trial=base;histG=delta;histX=base;
+    end
+    end
+    diag=fopen([variant 'steps.bin'],'a','ieee-le');
+    fwrite(diag,[k;counter;nlm;nold;size(histG,2);norm(delta);priorMerit;wz;stateIn;delta;beforeGuard;trial],'double');fclose(diag);
