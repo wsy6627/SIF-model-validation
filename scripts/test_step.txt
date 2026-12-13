@@ -1,0 +1,23 @@
+    selected=contains(variant,'_');
+    nold=size(histG,2);priorMerit=lastMerit;
+ORIGINAL_STEP
+    beforeGuard=trial;
+    if selected
+    if counter==floor(maxit/2) && 2*weakCount>counter
+        resumed=true;trial=initialState;
+        histG=[];histX=[];lastMerit=Inf;
+    elseif ~isempty(histG) && abs(trial(end))>max(abs(stateIn(end)),abs(stateIn(end)+delta(end)))+log(8)*wz
+        if startsWith(variant,'keep')
+            trial=base;
+        else
+        limit=max(abs(stateIn(end)),abs(stateIn(end)+delta(end)))+log(8)*wz;
+        while abs(trial(end))>limit
+            trial=stateIn+0.5*(trial-stateIn);
+        end
+        end
+    end
+    end
+    if k==FOCUS
+    diag=fopen([variant 'steps.bin'],'a','ieee-le');
+    fwrite(diag,[k;counter;nlm;nold;size(histG,2);norm(delta);priorMerit;wz;stateIn;delta;beforeGuard;trial],'double');fclose(diag);
+    end
