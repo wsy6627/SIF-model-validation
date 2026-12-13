@@ -1,4 +1,4 @@
-name: SCOPE iteration sensitivity
+name: SCOPE damping and one-step controls
 on: workflow_dispatch
 
 permissions:
@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        replica: [1,2,3]
+        replica: [focus, spectrum-a, bsm-a, spectrum-b, bsm-b]
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -33,7 +33,7 @@ jobs:
           path: model
           persist-credentials: false
       - name: Generate pinned public cases
-        run: python -B scripts/diag_prepare.py
+        run: python -B scripts/rad_counter.py ${{ matrix.replica }}
       - uses: matlab-actions/setup-matlab@v3.2.0
         with:
           release: R2025b
@@ -47,7 +47,7 @@ jobs:
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
-          name: radiation-trace-${{ matrix.replica }}
+          name: radiation-control-${{ matrix.replica }}
           path: evidence/
           if-no-files-found: error
           retention-days: 14
