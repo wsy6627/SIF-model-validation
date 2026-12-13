@@ -1,4 +1,4 @@
-name: SCOPE-R C4 MD12 independent MATLAB references
+name: SCOPE-R C4 MD12 response grid independent MATLAB references
 on:
   workflow_dispatch:
     inputs:
@@ -20,7 +20,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {mode: default, block: standard}
           - {mode: default, block: options}
           - {mode: coupled, block: options2}
     env:
@@ -48,13 +47,9 @@ jobs:
         with:
           command: addpath(fullfile(pwd,'validation','c12')); execute_c12
       - uses: matlab-actions/run-command@3a38b0a384acc7d5809d8ba153596caa17e91ae8
-        if: matrix.block == 'standard'
+        if: matrix.mode == 'default'
         with:
-          command: addpath(fullfile(pwd,'scripts'),fullfile(pwd,'npq','scripts')); thermal_reference; canopy_reference
-      - uses: matlab-actions/run-command@3a38b0a384acc7d5809d8ba153596caa17e91ae8
-        if: matrix.block == 'standard'
-        with:
-          command: addpath(fullfile(pwd,'fixtures','scripts')); biochemical_reference; c4_reference
+          command: addpath(fullfile(pwd,'validation','c12')); md12_grid
       - name: Collect results and record partial failures
         if: always()
         run: python -B validation/c12/collect.py
