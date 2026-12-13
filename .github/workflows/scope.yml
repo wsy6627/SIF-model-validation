@@ -1,4 +1,4 @@
-name: T07 aligned12
+name: T07 closure diagnostics
 on:
   workflow_dispatch:
     inputs:
@@ -19,7 +19,7 @@ jobs:
       fail-fast: false
       matrix:
         edition: [R]
-        block: [series, spectrum, bsm, options1, options2, options3]
+        block: [cold0, cold1, series0, series1]
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -41,22 +41,23 @@ jobs:
           path: model
           persist-credentials: false
       - name: Generate pinned public cases
-        run: python -B scripts/aero_prepare.py ${{ matrix.edition }} ${{ matrix.block }} ${{ inputs.branch_test }}
+        run: python -B scripts/aero_prepare.py ${{ matrix.edition }} series ${{ inputs.branch_test }}
       - run: python -B scripts/factor.py
+      - run: python -B scripts/public_site.py ${{ matrix.block }}
       - uses: matlab-actions/setup-matlab@v3.2.0
         with:
           release: R2025b
           products: Statistics_and_Machine_Learning_Toolbox
       - uses: matlab-actions/run-command@v3.4.0
         with:
-          command: addpath(fullfile(pwd,'scripts')); aero_run
+          command: addpath(fullfile(pwd,'scripts')); diagnose
       - name: Collect original numerical results
         if: always()
-        run: python -B scripts/aero_collect.py
+        run: python -B scripts/harvest.py
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
           name: flux-${{ inputs.branch_test }}-${{ matrix.edition }}-${{ matrix.block }}
-          path: evidence/
+          path: analysis/
           if-no-files-found: error
           retention-days: 14
