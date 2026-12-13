@@ -2,7 +2,7 @@ function [s,next,q,event]=joint_outer(s,T,z,R,turb,V,Hv,gamma,merit,sb)
 % Safeguarded reduced equation Rz=Hv+z/gamma, in q=asinh(z).
 % Each call represents exactly one full physical evaluation in ebal.
 q=asinh(z); event=0; next=T; v=Hv+z/gamma;
-if ~isfield(s,'phase')
+if ~isfield(s,'it')
     s.phase=0;s.a=[];s.b=[];s.nodes=0;s.it=0;s.cut=0;
     s.bracket=0;s.oldq=[];s.move=0;
 end
