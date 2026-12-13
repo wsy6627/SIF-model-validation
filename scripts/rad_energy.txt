@@ -1,0 +1,17 @@
+mc = [EBerch(:);EBercu(:);EBers(:)];
+extCan = aggregator(LAI,rad.Rnuc,rad.Rnhc,Fc,canopy,integr);
+extSoil = Fs*[rad.Rnhs;rad.Rnus];
+esCan = aggregator(LAI,rad.Rnuct,rad.Rnhct,Fc,canopy,integr);
+esSoil = Fs*[rad.Rnhst;rad.Rnust];
+dzeta=0; airDef=0;
+if exist('zEff','var')
+    dzeta=zEff/meteo.L-zEff/aeroLin;
+    if ~joint, airDef=airGap; end
+end
+auditLine = [k;counter;maxEBerch;maxEBercu;maxEBers;sum(~isfinite(mc));dzeta;airDef;...
+             extCan;extSoil;esCan;esSoil;rad.Eoutte;meteo.Rin;meteo.Rli;...
+             min(Tcu(:));max(Tcu(:));min(Tch(:));max(Tch(:));Ts(:);rad.checks];
+auditFid=fopen('audit.bin','a','ieee-le'); assert(auditFid>0);
+fwrite(auditFid,auditLine,'double'); fclose(auditFid);
+auditFid=fopen('temps.bin','a','ieee-le'); assert(auditFid>0);
+fwrite(auditFid,[k;numel(Tcu);numel(Tch);Tcu(:);Tch(:)],'double'); fclose(auditFid);

@@ -1,0 +1,37 @@
+assert(Cv==1 && k>0 && iLAI>0);
+studyMode = '@ARM@';
+studyCenter = ismember(string(studyMode),["cent","sym","sif"]);
+studyExp = ismember(string(studyMode),["expraw","beam","full","split","origfix","cent","sym","sif"]);
+studyFace = ~ismember(string(studyMode),["orig","base","cent","sym","sif"]);
+studyNorm = studyExp && ~strcmp(studyMode,'expraw');
+studyFull = ismember(string(studyMode),["full","origfix","cent","sym","sif"]);
+studySplit = strcmp(studyMode,'split');
+studyProj = lidf'*mean(fs,2);
+studyFactor = ones(size(ksli));
+if studyExp
+    dz = k*iLAI;
+    path = -expm1(-dz)/k;
+    tau_ss(:) = exp(-dz);
+    tau_sd = sf*path;
+    rho_sd = sb*path;
+end
+if studyNorm || strcmp(studyMode,'linear')
+    studyFactor = ksli./mean(fs,2);
+    fs = fs.*studyFactor;
+end
+if studyCenter
+    % Incoming to outgoing hemispherical flux: implicit centered diffuse term.
+    if strcmp(studyMode,'cent')
+        [~,rd0,~,~,xd0] = calc_reflectances(tau_ss,tau_sd,tau_dd,rho_dd,rho_sd,rs,nl,nwl);
+        rad.cold = struct('R_dd',rd0,'Xdd',xd0,'tau_dd',tau_dd,'rho_dd',rho_dd);
+    end
+    h = iLAI/2;
+    A = 1+h*a; B = h*sigb;
+    detM = A.^2-B.^2;
+    tau_dd = (A.*(1-h*a)+B.^2)./detM;
+    rho_dd = 2*B./detM;
+    tau_sd = path*(A.*sf+B.*sb)./detM;
+    rho_sd = path*(A.*sb+B.*sf)./detM;
+    rad.ia = A./detM; rad.ib = B./detM;
+end
+rad.studyFactor=studyFactor;

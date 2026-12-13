@@ -1,12 +1,5 @@
-name: T07 short17
-on:
-  workflow_dispatch:
-    inputs:
-      branch_test:
-        description: Experiment
-        required: true
-        type: choice
-        options: [verify]
+name: SCOPE radiation closure
+on: workflow_dispatch
 
 permissions:
   contents: read
@@ -18,8 +11,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        edition: [R]
-        block: [series, spectrum, bsm, options1, options2, options3]
+        block: [spectrum, bsm, extra]
+        solver: [master, default, coupled]
+        exclude:
+          - {block: extra, solver: master}
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -41,22 +36,21 @@ jobs:
           path: model
           persist-credentials: false
       - name: Generate pinned public cases
-        run: python -B scripts/aero_prepare.py ${{ matrix.edition }} ${{ matrix.block }} ${{ inputs.branch_test }}
-      - run: python -B scripts/factor.py
+        run: python -B scripts/rad_prepare.py ${{ matrix.block }} ${{ matrix.solver }}
       - uses: matlab-actions/setup-matlab@v3.2.0
         with:
           release: R2025b
           products: Statistics_and_Machine_Learning_Toolbox
       - uses: matlab-actions/run-command@v3.4.0
         with:
-          command: addpath(fullfile(pwd,'scripts')); aero_run
+          command: addpath(fullfile(pwd,'scripts')); rad_run
       - name: Collect original numerical results
         if: always()
-        run: python -B scripts/aero_collect.py
+        run: python -B scripts/rad_collect.py
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
-          name: flux-${{ inputs.branch_test }}-${{ matrix.edition }}-${{ matrix.block }}
+          name: radiation-${{ matrix.solver }}-${{ matrix.block }}
           path: evidence/
           if-no-files-found: error
           retention-days: 14

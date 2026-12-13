@@ -1,0 +1,37 @@
+% Direct, diffuse and soil absorption actually assigned, not a closing term.
+b0 = (Xss.^(0:nl)')*Esun_';
+sunProj = lidf'*mean(abs(cos_deltas/cos_tts).*studyFactor,2);
+assigned = sunProj*Ps(1:nl);
+gsoil = Ps(end);
+if strcmp(studyMode,'linear')
+    assigned = assigned.*beamScale;
+    gsoil = gsoil*soilScale;
+end
+adiff = iLAI*Rndif_;
+abeam = iLAI*epsc.*(assigned*Esun_');
+asoil = epss'.*(Emin_(end,:)+gsoil*Esun_');
+dB = b0(1:nl,:)-b0(2:end,:);
+res = dB+Emin_(1:nl,:)-Emin_(2:end,:)+Eplu_(2:end,:)-Eplu_(1:nl,:)-adiff-abeam;
+resSoil = b0(end,:)+Emin_(end,:)-Eplu_(end,:)-asoil;
+resAll = Esun_'+Esky_'-Eplu_(1,:)-sum(adiff+abeam,1)-asoil;
+leafSun = sum(dB.*epsc-abeam,1);
+soilSun = epss'.*(b0(end,:)-gsoil*Esun_');
+leafSky = resAll-leafSun-soilSun;
+ws = .5*([diff(wl);0]+[0;diff(wl)])*.001;
+if studySplit
+    ws(wl==2900 | wl==3000) = ws(wl==2900 | wl==3000)-.05;
+end
+w0 = .5*([diff(wl);0]+[0;diff(wl)])*.001;
+intr = [Eplu_(1,:);Esun_'+Esky_';leafSun;leafSky;soilSun;sum(abeam,1);sum(adiff,1);asoil;resAll]*ws;
+props = [rho(:);tau(:);epsc(:);rs(:);epss(:)];
+rt = [tau_dd(:);rho_dd(:);tau_sd(:);rho_sd(:);tau_ss(:);rdd(:);rsd(:);reshape(1-tau_dd-rho_dd,[],1);reshape(1-tau_ss-tau_sd-rho_sd,[],1)];
+flux = [Emin_(:);Eplu_(:);b0(:);adiff(:);abeam(:);asoil(:)];
+rad.checks = [nl;LAI;k;studyProj;intr;resAll*w0;max(abs(res(:)));max(abs(resSoil));max(abs(resAll));...
+    min(props);max(props);min(rt);max(rt);min(flux);sum(~isfinite([props;rt;flux;resAll(:)]));...
+    Esun_'*ws;Esky_'*ws;Eout_'*w0;(Esun_+Esky_)'*w0;Eouto;Eoutt;Ps(end);Xss^nl;...
+    max(abs(tau_ss+rho_sd+tau_sd+(1-tau_ss).*epsc-1),[],'all')];
+if strcmp(studyMode,'base') && options.lite
+    % Homogeneous stress inputs for independent continuous reference.
+    fid0=fopen('optical.bin','a','ieee-le'); assert(fid0>0);
+    fwrite(fid0,[k;bf;LAI;nl;rho(1,:)';tau(1,:)';rs(:);Esun_;Esky_;rdd;rsd],'double'); fclose(fid0);
+end
