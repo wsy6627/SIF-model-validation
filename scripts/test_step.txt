@@ -1,0 +1,52 @@
+    if counter==1
+        weakCount=0; resumed=false;
+        initialState=stateIn; initialState(end)=0;
+    end
+    sensitivity=constants.kappa*constants.g*zEff/(rhoa*cp*(meteo.Ta+273.15)*meteo.ustar^3);
+    if sensitivity>hypot(1,zEff/aeroLin),weakCount=weakCount+1;end
+    delta=stateOut-stateIn;
+    if resumed
+        if counter==floor(maxit/2)+1
+            holding=true;
+            zWeight=.25;
+        end
+        if holding && (max([maxEBercu,maxEBerch,maxEBers,abs(budget)])<=1 || counter>floor(maxit/2)+10)
+            holding=false;histG=[];histX=[];lastMerit=Inf;
+            zWeight=1/max(4,1+sensitivity/hypot(1,zEff/meteo.L));
+        end
+        if holding
+            delta(end)=0;
+        elseif zWeight>=.25
+            delta(end)=.25*wz*asinh((zEff/meteo.L-zEff/aeroLin)/hypot(1,zEff/aeroLin));
+        else
+            delta(end)=zWeight*delta(end);
+        end
+    end
+ORIGINAL_STEP
+    if counter==floor(maxit/2) && 2*weakCount>counter
+        resumed=true;trial=initialState;
+        histG=[];histX=[];lastMerit=Inf;
+    elseif ~isempty(histG) && abs(trial(end))>max(abs(stateIn(end)),abs(stateIn(end)+delta(end)))+log(8)*wz
+        if startsWith(variant,'half')
+        trial=stateIn+0.5*delta;
+        histG=delta;histX=base;
+        elseif startsWith(variant,'fresh')
+        trial=base;histG=[];histX=[];
+        elseif startsWith(variant,'short')
+        trial=best;histG=delta;histX=base;
+        elseif startsWith(variant,'reduce')
+        trial=best;
+        nKeep=min(bestRank+1,size(histG,2));
+        histG=histG(:,end-nKeep+1:end);histX=histX(:,end-nKeep+1:end);
+        elseif startsWith(variant,'rank')
+        trial=best;
+        elseif startsWith(variant,'back')
+        if weakCount==0
+            trial=best;
+            nKeep=min(bestRank+1,size(histG,2));
+            histG=histG(:,end-nKeep+1:end);histX=histX(:,end-nKeep+1:end);
+        else
+            trial=base;histG=delta;histX=base;
+        end
+        end
+    end
