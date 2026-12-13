@@ -203,12 +203,9 @@ def build(mode, block):
     if block == 'standard':
         forward(MODEL)
         md12(MODEL)
-    forcing = {'mdcool': (1000,12,10,410), 'mdbright': (1100,25,15,410),
-               'mddry': (900,33,10,310), 'mdlow': (850,26,15,180)}
-    cases = {name: cases['s2_magnani_c4'] for name in forcing}
     tests = []
     for name,source in sorted(cases.items()):
-        arms = ['history','r0','c1','c2','both'] if pilot else ['prior', 'both']
+        arms = ['history','r0','c1','c2','both'] if pilot else ['both']
         if mode=='default' and name in ['S11','detailed_leaf_angles']:
             arms += ['trace0','trace2'] if pilot else ['trace2']
         if name=='layered_batch' and pilot:
@@ -224,9 +221,7 @@ def build(mode, block):
             if mode=='default' and arm not in ('history','r0','c1','trace0'):
                 shutil.copyfile(CODE/'fixedp_brent_ari.m',target/BRENT)
             if mode=='default': forward(target)
-            if arm == 'both': md12(target)
-            for token,value in zip(('Rin,600','Ta,20','ea,15','Ca,410'),forcing[name]):
-                edit(target/'input/input_data_default.csv',token+'\n',token.split(',')[0]+','+str(value)+'\n')
+            md12(target)
             if arm.startswith('trace'):
                 trace(target, arm=='trace2')
             if arm.startswith('single'):
