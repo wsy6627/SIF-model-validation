@@ -1,12 +1,13 @@
-name: T07 short17
+name: SCOPE-R C1 and C2 independent MATLAB references
 on:
   workflow_dispatch:
     inputs:
-      branch_test:
-        description: Experiment
-        required: true
+      stage:
+        description: Scope of the reference experiment
         type: choice
-        options: [verify]
+        options: [pilot, full]
+        required: true
+        default: pilot
 
 permissions:
   contents: read
@@ -18,45 +19,46 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        edition: [R]
-        block: [series, spectrum, bsm, options1, options2, options3]
+        include: ${{ fromJSON(inputs.stage == 'pilot' && '[{"mode":"default","block":"pilot"},{"mode":"coupled","block":"pilot"}]' || '[{"mode":"default","block":"standard"},{"mode":"default","block":"layered"},{"mode":"default","block":"options"},{"mode":"default","block":"spectrum"},{"mode":"default","block":"bsm"},{"mode":"coupled","block":"series"},{"mode":"coupled","block":"spectrum"},{"mode":"coupled","block":"bsm"},{"mode":"coupled","block":"options1"},{"mode":"coupled","block":"options2"},{"mode":"coupled","block":"options3"}]') }}
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
     steps:
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
+          path: validation
+          fetch-depth: 0
           persist-credentials: false
-      - uses: actions/checkout@v7.0.1
-        with:
-          ref: fc058e428cb7351ba840e39d190745925b277a57
-          path: recipes
-          persist-credentials: false
-      - uses: actions/checkout@v7.0.1
-        with:
-          ref: 1592010b5e780ea87b6754669c7fc4823440eaf4
-          path: hemi
-          persist-credentials: false
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: Christiaanvandertol/SCOPE
           ref: 5ce7b76b2144fdf55fdf8e4cbe35218733c45bb9
           path: model
           persist-credentials: false
-      - name: Generate pinned public cases
-        run: python -B scripts/aero_prepare.py ${{ matrix.edition }} ${{ matrix.block }} ${{ inputs.branch_test }}
-      - run: python -B scripts/factor.py
-      - uses: matlab-actions/setup-matlab@v3.2.0
+      - name: Reconstruct and verify the public source and input trees
+        run: python -B validation/c12/prepare.py ${{ matrix.mode }} ${{ matrix.block }}
+      - uses: matlab-actions/setup-matlab@561cd5a9cb2e0fad85552fa38f63101ac36c8e17
         with:
-          release: R2025b
+          release: R2025bU7
           products: Statistics_and_Machine_Learning_Toolbox
-      - uses: matlab-actions/run-command@v3.4.0
+      - uses: matlab-actions/run-command@3a38b0a384acc7d5809d8ba153596caa17e91ae8
         with:
-          command: addpath(fullfile(pwd,'scripts')); aero_run
-      - name: Collect original numerical results
+          command: addpath(fullfile(pwd,'validation','c12')); execute_c12
+      - uses: matlab-actions/run-command@3a38b0a384acc7d5809d8ba153596caa17e91ae8
+        if: matrix.block == 'standard'
+        with:
+          command: addpath(fullfile(pwd,'scripts'),fullfile(pwd,'npq','scripts')); thermal_reference; canopy_reference
+      - uses: matlab-actions/run-command@3a38b0a384acc7d5809d8ba153596caa17e91ae8
+        if: matrix.block == 'standard'
+        with:
+          command: addpath(fullfile(pwd,'fixtures','scripts')); biochemical_reference; c4_reference
+      - name: Collect results and record partial failures
         if: always()
-        run: python -B scripts/aero_collect.py
-      - uses: actions/upload-artifact@v7.0.2
+        run: python -B validation/c12/collect.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: flux-${{ inputs.branch_test }}-${{ matrix.edition }}-${{ matrix.block }}
-          path: evidence/
+          name: c12-${{ inputs.stage }}-${{ matrix.mode }}-${{ matrix.block }}
+          path: results/
           if-no-files-found: error
           retention-days: 14

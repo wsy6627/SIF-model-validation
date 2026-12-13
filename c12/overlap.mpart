@@ -1,0 +1,53 @@
+% C12. Native-grid version of grid09 mix, with independent matrix weights.
+p=mly.pLAI(:).';
+x=cumsum(p)*nl/sum(p);
+x(find(p>0,1,'last'):end)=nl;
+W=max(0,min((1:nl)',x)-max((0:nl-1)',[0 x(1:end-1)]));
+assert(all(abs(sum(W,2)-1)<1e-12));
+assert(all(abs(sum(W,1)*sum(p)/nl-p)<1e-12));
+bank=leafopt;
+[~,owner]=max(W,[],2);
+for field={'refl','tran','kChlrel','kCarrel'}
+    f=field{1};
+    leafopt.(f)=bank.(f)(owner,:);
+end
+leafopt.Mb=bank.Mb(:,:,owner);
+leafopt.Mf=bank.Mf(:,:,owner);
+A=1-bank.refl-bank.tran;
+nonpos=0;
+for j=find(sum(W>0,2)>1)'
+    u=W(j,:);
+    rows=find(u>0);
+    same=true;
+    for field={'pCab','pCca','pCdm','pCw','pCs','pN'}
+        vals=mly.(field{1});
+        same=same && all(vals(rows)==vals(rows(1)));
+    end
+    if same, continue; end
+    leafopt.refl(j,:)=u*bank.refl;
+    leafopt.tran(j,:)=u*bank.tran;
+    den=u*A;
+    positive=den>0;
+    nonpos=nonpos+nnz(~positive);
+    for field={'kChlrel','kCarrel'}
+        f=field{1};
+        y=u*(A.*bank.(f));
+        y(~positive)=0;
+        y(positive)=y(positive)./den(positive);
+        leafopt.(f)(j,:)=y;
+    end
+    leafopt.Mb(:,:,j)=sum(bank.Mb.*reshape(u,1,1,[]),3);
+    leafopt.Mf(:,:,j)=sum(bank.Mf.*reshape(u,1,1,[]),3);
+end
+if mly.nly>1
+    fprintf('C12_GRID %d %d %d %d %.17g\n',nl,mly.nly,nnz(A<0),nonpos,min(A(:)));
+    fid=fopen('optics.bin','a','ieee-le');
+    assert(fid>0);
+    fwrite(fid,[nl,mly.nly,leafbio.V2Z,p,W(:)'],'double');
+    for field={'refl','tran','kChlrel','kCarrel','Mb','Mf'}
+        v=leafopt.(field{1});
+        fwrite(fid,[numel(v),sum(v(:)),sum(v(:).^2)],'double');
+    end
+    fclose(fid);
+end
+end
