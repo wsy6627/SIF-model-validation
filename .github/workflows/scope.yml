@@ -1,4 +1,4 @@
-name: SCOPE exp4 finish
+name: SCOPE exp4 stress
 on: workflow_dispatch
 
 permissions:
@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        replica: [spectrum-hard, bsm-hard, spectrum-0, bsm-0, spectrum-1, bsm-1, spectrum-2, bsm-2, spectrum-3, bsm-3]
+        replica: [spectrum-time, bsm-time, spectrum-0, bsm-0, spectrum-1, bsm-1, spectrum-2, bsm-2, spectrum-3, bsm-3]
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -33,21 +33,22 @@ jobs:
           path: model
           persist-credentials: false
       - name: Generate pinned public cases
-        run: python -B scripts/joint_finish.py ${{ matrix.replica }}
+        run: python -B scripts/joint_stress.py ${{ matrix.replica }}
       - uses: matlab-actions/setup-matlab@v3.2.0
         with:
           release: R2025b
           products: Statistics_and_Machine_Learning_Toolbox
       - uses: matlab-actions/run-command@v3.4.0
         with:
-          command: addpath(fullfile(pwd,'scripts')); rad_run
+          command: addpath(fullfile(pwd,'scripts')); if isfile('scripts/joint_time.m'), joint_time; else, rad_run; end
       - name: Collect original numerical results
         if: always()
-        run: python -B scripts/joint_collect.py
+        run: |
+          if (Test-Path scripts/joint_time.m) { python -B scripts/exp_collect.py } else { python -B scripts/joint_collect.py }
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
-          name: radiation-finish-${{ matrix.replica }}
+          name: radiation-stress-${{ matrix.replica }}
           path: evidence/
           if-no-files-found: error
           retention-days: 14
