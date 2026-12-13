@@ -1,0 +1,37 @@
+    selected=contains(variant,'_');
+    nold=size(histG,2);priorMerit=lastMerit;
+ORIGINAL_STEP
+    beforeGuard=trial;
+    if selected
+    if counter==floor(maxit/2) && 2*weakCount>counter
+        resumed=true;trial=initialState;
+        histG=[];histX=[];lastMerit=Inf;
+    elseif ~isempty(histG) && abs(trial(end))>max(abs(stateIn(end)),abs(stateIn(end)+delta(end)))+log(8)*wz
+        if startsWith(variant,'half')
+        trial=stateIn+0.5*delta;
+        histG=delta;histX=base;
+        elseif startsWith(variant,'fresh')
+        trial=base;histG=[];histX=[];
+        elseif startsWith(variant,'short')
+        trial=best;histG=delta;histX=base;
+        elseif startsWith(variant,'reduce')
+        trial=best;
+        nKeep=min(bestRank+1,size(histG,2));
+        histG=histG(:,end-nKeep+1:end);histX=histX(:,end-nKeep+1:end);
+        elseif startsWith(variant,'rank')
+        trial=best;
+        elseif startsWith(variant,'back')
+        if weakCount==0
+            trial=best;
+            nKeep=min(bestRank+1,size(histG,2));
+            histG=histG(:,end-nKeep+1:end);histX=histX(:,end-nKeep+1:end);
+        else
+            trial=base;histG=delta;histX=base;
+        end
+        end
+    end
+    end
+    if k==FOCUS
+    diag=fopen([variant 'steps.bin'],'a','ieee-le');
+    fwrite(diag,[k;counter;nlm;nold;size(histG,2);norm(delta);priorMerit;wz;stateIn;delta;beforeGuard;trial],'double');fclose(diag);
+    end
