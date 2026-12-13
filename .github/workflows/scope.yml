@@ -1,4 +1,4 @@
-name: SCOPE exp4 stability profiles
+name: SCOPE exp4 pilot
 on: workflow_dispatch
 
 permissions:
@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        replica: [bsm-0, spectrum-0, bsm-1, spectrum-1]
+        replica: [spectrum-pilot, bsm-pilot]
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -33,7 +33,7 @@ jobs:
           path: model
           persist-credentials: false
       - name: Generate pinned public cases
-        run: python -B scripts/joint_prepare.py ${{ matrix.replica }}
+        run: python -B scripts/joint_models.py ${{ matrix.replica }}
       - uses: matlab-actions/setup-matlab@v3.2.0
         with:
           release: R2025b
@@ -47,7 +47,7 @@ jobs:
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
-          name: radiation-scan-${{ matrix.replica }}
+          name: radiation-pilot-${{ matrix.replica }}
           path: evidence/
           if-no-files-found: error
           retention-days: 14
