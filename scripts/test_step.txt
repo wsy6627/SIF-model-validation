@@ -1,0 +1,6 @@
+    nold=size(histG,2);priorMerit=lastMerit;
+ORIGINAL_STEP
+    if k==FOCUS
+        diag=fopen([variant 'steps.bin'],'a','ieee-le');
+        fwrite(diag,[k;counter;nlm;nold;size(histG,2);norm(delta);priorMerit;wz;stateIn;delta;trial;trial],'double');fclose(diag);
+    end
