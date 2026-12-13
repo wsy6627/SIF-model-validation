@@ -157,6 +157,29 @@ else
 end''')
 
 
+MD12 = 'src/fluxes/biochemical_MD12.m'
+
+
+def md12(folder):
+    # Bundle sheath, alpha = 0. von Caemmerer 2021 equations 21-24.
+    file = folder / MD12
+    edit(file, '+Rd.*dum5;', '-Rd.*dum5;')
+    s = file.read_text(encoding='utf8')
+    i = s.index('        if any(A==Ac)')
+    j = s.index('\n        end', i) + len('\n        end')
+    # Invert the light-limited quadratic in y = J/5 (x=0.4).
+    write(file, s[:i]+'''        assert(alpha==0 && x==0.4);
+        limited = (A==Ac);
+        h = gbs.*gam.*O;
+        u = gbs.*Cm - Rm;
+        invB = u - Rd - h - 2.*A;
+        invC = (A+Rd).*(A-u-7.*h./3);
+        disc = invB.^2 - 4.*invC;
+        ok = limited & A~=0 & disc>=0;
+        Ja(limited) = NaN;
+        Ja(ok) = 2.5.*(sqrt(disc(ok))-invB(ok));''' + s[j:])
+
+
 def build(mode, block):
     pilot = block == 'pilot'
     assert mode in ('default','coupled')
@@ -164,7 +187,9 @@ def build(mode, block):
     export(RECIPE,'scripts',Path('recipes'))
     export('1592010b5e780ea87b6754669c7fc4823440eaf4','scripts',Path('hemi'))
     cases = (legacy if mode=='default' else coupled)(block,pilot)
-    if block == 'standard': forward(MODEL)
+    if block == 'standard':
+        forward(MODEL)
+        md12(MODEL)
     tests = []
     for name,source in sorted(cases.items()):
         arms = ['history','r0','c1','c2','both'] if pilot else ['both']
@@ -183,13 +208,14 @@ def build(mode, block):
             if mode=='default' and arm not in ('history','r0','c1','trace0'):
                 shutil.copyfile(CODE/'fixedp_brent_ari.m',target/BRENT)
             if mode=='default': forward(target)
+            md12(target)
             if arm.startswith('trace'):
                 trace(target, arm=='trace2')
             if arm.startswith('single'):
                 edit(target/'input/input_data_default.csv','Rin,600,590','Rin,'+arm[-3:])
             files = inventory(target)
             changed = {k for k in files.keys()|prior.keys() if prior.get(k)!=files.get(k)}
-            assert changed <= {'SCOPE.m', LAYERS, BRENT, BIO, 'src/supporting/audit_ci.m','input/input_data_default.csv'}
+            assert changed <= {'SCOPE.m', LAYERS, BRENT, BIO, MD12, 'src/supporting/audit_ci.m','input/input_data_default.csv'}
             entry = EVIDENCE/name/arm
             entry.mkdir(parents=True)
             save(entry/'inventory.json',files)

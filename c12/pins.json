@@ -1,7 +1,5 @@
 {
-  "default-bsm": "bd5f5cfe4aed18303821a4127c288bec25b7797b25edf1020e1b0f4a0cabed29",
-  "default-layered": "541b4a2082d2630f2491359771a139dcdeda101f04300c7d11101cd15455053c",
-  "default-options": "117cb8f59849437393599c9b996586d93c018015a0f29b83451a2ea16ebccc1f",
-  "default-spectrum": "eac04570c5c691ddfcdd011810f9ad3dad9b5513e545f25fad047a4d39380a94",
-  "default-standard": "3f55ba08df5ac4c5827b901072264b5468505230aa4f86eb6fe826beda46a90f"
+  "coupled-options2": "86a36ec517bc47ddb8252e6c157ad656fa07f8a6022cd7b5bc39b7510ac172a3",
+  "default-options": "a5e513d54f4987a16504cdd5bb0bd0bda2e64285a4ca7c23e9e1e67a166f38a3",
+  "default-standard": "22493d68c8fb2e3d932aaed2968f5948def585e7c345cd0bae7c2435a6cc33dd"
 }

@@ -1,4 +1,4 @@
-name: SCOPE-R C3 leaf exchange independent MATLAB references
+name: SCOPE-R C4 MD12 independent MATLAB references
 on:
   workflow_dispatch:
     inputs:
@@ -19,8 +19,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mode: [default]
-        block: [standard, layered, options, spectrum, bsm]
+        include:
+          - {mode: default, block: standard}
+          - {mode: default, block: options}
+          - {mode: coupled, block: options2}
     env:
       PYTHONUTF8: '1'
       PYTHONDONTWRITEBYTECODE: '1'
