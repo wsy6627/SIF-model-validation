@@ -70,7 +70,8 @@ mean4 = rad.iso4(:,end).*(Emin(1:nl)+Eplu(2:nl+1))+rad.heat4.*Hc;""")
                 selected=list(range(1,161))*len(winds)
                 plan['winds']=winds
             if phase=='bench':
-                selected=list(range(3,161,5))
+                selected=list(range(1,11))+list(range(3,161,5))
+                plan['warmup']=10
             plan['selected']=selected
             with p.open('w',newline='') as f:
                 w=csv.writer(f,lineterminator='\n')

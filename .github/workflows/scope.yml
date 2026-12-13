@@ -1,4 +1,4 @@
-name: SCOPE exponential layer comparison
+name: SCOPE balanced timing
 on: workflow_dispatch
 
 permissions:
@@ -11,16 +11,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        block: [spectrum, bsm, extra]
+        block: [spectrum, bsm]
         solver: [coupled, default]
-        phase: [main, grid, wind]
-        exclude:
-          - phase: grid
-            block: extra
-          - phase: grid
-            solver: default
-          - phase: wind
-            block: extra
+        phase: [bench]
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -49,10 +42,10 @@ jobs:
           products: Statistics_and_Machine_Learning_Toolbox
       - uses: matlab-actions/run-command@v3.4.0
         with:
-          command: addpath(fullfile(pwd,'scripts')); rad_run
+          command: addpath(fullfile(pwd,'scripts')); exp_time
       - name: Collect original numerical results
         if: always()
-        run: python -B scripts/rad_collect.py
+        run: python -B scripts/exp_collect.py
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
